@@ -4,6 +4,13 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 
 ## Não lançado
 
+- Segunda função do footswitch: Auto off. Um footswitch ALTERNATE na segunda função volta sozinho para a primeira
+  5, 10, 15, 30 ou 60 s depois da última pisada (Off = fica até você segurar). A linha Auto off da tela
+  da tecla (e do editor de controles do waveod Studio) segue o ajuste da segunda função: o do próprio preset com
+  On in this preset, o de todos os presets com Same as every preset. Guardado no fim da tabela de controles (um
+  byte por tecla), então o firmware anterior lê o resto como antes. Veja
+  [A segunda função](docs/manual/pt-br/07-controls.md#a-segunda-função).
+
 - Um medidor `PRESET` mostra o quão alto o preset está, independente do MASTER. A faixa da barra superior agora tem
   três medidores de nível da mesma largura: `IN`, `PRESET` e `OUT`. `PRESET` é o nível médio do preset (RMS em
   300 ms), com o volume dele e as caudas de delay e reverb, antes do Output EQ e do MASTER, então dá para nivelar os

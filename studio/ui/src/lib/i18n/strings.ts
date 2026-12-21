@@ -616,6 +616,9 @@ export type MsgKey =
   | 'ctl.as_first'
   | 'ctl.sh_second'
   | 'ctl.press_only_note'
+  | 'ctl.auto_fn'
+  | 'ctl.auto_secs'
+  | 'ctl.auto_same'
   | 'ctl.hold_card'
   | 'ctl.not_used'
   | 'ctl.and_more'
@@ -2548,6 +2551,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.as_first": "Same as 1st",
     "ctl.sh_second": "{k}, second function",
     "ctl.press_only_note": "Second function: only Press actions work",
+    "ctl.auto_fn": "Auto off",
+    "ctl.auto_secs": "{n} s",
+    "ctl.auto_same": "Follows every preset: change it in its second function",
     "ctl.hold_card": "Hold: {what}",
     "ctl.not_used": "Not used",
     "ctl.and_more": "and {n} more",
@@ -4479,6 +4485,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.as_first": "Igual à 1ª",
     "ctl.sh_second": "{k}, segunda função",
     "ctl.press_only_note": "Segunda função: só as ações de Pressionar funcionam",
+    "ctl.auto_fn": "Desligar sozinha",
+    "ctl.auto_secs": "{n} s",
+    "ctl.auto_same": "Segue todos os presets: mude na segunda função",
     "ctl.hold_card": "Segurar: {what}",
     "ctl.not_used": "Sem uso",
     "ctl.and_more": "mais {n}",
@@ -6410,6 +6419,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.as_first": "Como la 1ª",
     "ctl.sh_second": "{k}, segunda función",
     "ctl.press_only_note": "Segunda función: solo funcionan las acciones de Pulsar",
+    "ctl.auto_fn": "Apagado auto",
+    "ctl.auto_secs": "{n} s",
+    "ctl.auto_same": "Sigue a todos los presets: cámbialo en la segunda función",
     "ctl.hold_card": "Mantener: {what}",
     "ctl.not_used": "Sin uso",
     "ctl.and_more": "{n} más",
@@ -8341,6 +8353,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.as_first": "Wie die 1.",
     "ctl.sh_second": "{k}, Zweitfunktion",
     "ctl.press_only_note": "Zweitfunktion: nur Drücken-Aktionen wirken",
+    "ctl.auto_fn": "Auto-Aus",
+    "ctl.auto_secs": "{n} s",
+    "ctl.auto_same": "Folgt jedem Preset: dort ändern",
     "ctl.hold_card": "Halten: {what}",
     "ctl.not_used": "Nicht belegt",
     "ctl.and_more": "{n} weitere",
@@ -10272,6 +10287,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.as_first": "Come la 1ª",
     "ctl.sh_second": "{k}, seconda funzione",
     "ctl.press_only_note": "Seconda funzione: funzionano solo le azioni Premere",
+    "ctl.auto_fn": "Spegni auto",
+    "ctl.auto_secs": "{n} s",
+    "ctl.auto_same": "Segue ogni preset: cambialo lì",
     "ctl.hold_card": "Tieni: {what}",
     "ctl.not_used": "Non usato",
     "ctl.and_more": "e altri {n}",

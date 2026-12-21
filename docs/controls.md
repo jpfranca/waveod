@@ -113,6 +113,14 @@ function each key plays (F2). Stored in the table (chunk 11): FUNCTION 2's links
 byte per key after the labels (the mode's bit = ALTERNATE, the bit << 4 = set by the preset); earlier firmware drops
 those links and reads every key as FREE.
 
+AUTO OFF: an ALTERNATE key switched to FUNCTION 2 goes back to FUNCTION 1 by itself 5, 10, 15, 30 or 60 s after it was
+last stepped on (or let go; held counts as in use), OFF = never. It is kept per key where the second function is decided:
+the preset's table where it sets its own mode, else the global one's (CONTROLS › key, the AUTO OFF line, shown while
+the key is ALTERNATE: a tap steps through the values; a preset that follows the global mode says so instead;
+Studio's controls editor has the same line). Stored as one byte per key (an index of 0, 5, 10, 15, 30, 60 s) at the end
+of chunk 11, after the second functions' names; earlier firmware stops before it and never switches back. The toast
+is `A: first function`.
+
 FUNCTION 2 has a card name and a LED colour of its own (the key's Second name and colour line, shown while the key
 is ALTERNATE, on the pedal and in the Studio): the name its card shows while it plays ("" = from its links, with the
 F2 mark either way), and the colour, where none (Same as 1st) is FUNCTION 1's; scene mode has its own, as for
