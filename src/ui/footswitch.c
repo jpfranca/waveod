@@ -583,17 +583,14 @@ static void alt_tick(struct ui_ctx *ui, uint32_t now)
         uint8_t bit = (uint8_t)(1u << k);
         if (fs.down & bit)
             fs.alt_at[k] = now;             /* a key held is a key in use */
-        else if (control_alt(ui->rig, k, mode) && !ui->learned) {
+        else if (!ui->learned && control_alt_auto_due(ui->rig, k, mode, now - fs.alt_at[k])) {
             /* auto off: switched to the second function, not stepped on for the key's seconds: the first again */
-            unsigned secs = control_alt_auto(ui->rig, k, mode);
-            if (secs && now - fs.alt_at[k] >= secs * 1000u) {
-                control_alt_flip(ui->rig, k);
-                char text[48];
-                lv_snprintf(text, sizeof text, T(MSG_FS_ALT_OFF), ui_key_name(k));
-                ui_toast(text);
-                ui_changed();
-                continue;
-            }
+            control_alt_flip(ui->rig, k);
+            char text[48];
+            lv_snprintf(text, sizeof text, T(MSG_FS_ALT_OFF), ui_key_name(k));
+            ui_toast(text);
+            ui_changed();
+            continue;
         }
         if (!(fs.down & bit) || (fs.switched & bit) || (fs.in_combo & bit) || ui->learned ||
             now - fs.pressed_at[k] < ALT_HOLD_MS || !control_alternate(ui->rig, k, mode))

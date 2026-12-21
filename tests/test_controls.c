@@ -763,6 +763,26 @@ static void test_alt(void)
     r.global.alt_auto[CK_C] = 1;
     CHECK(control_alt_auto(&r, CK_C, CM_STOMP) == 5 && control_alt_auto_index(5) == 1 && control_alt_auto_index(60) == 5 &&
           control_alt_auto_index(7) == 0, "5 s; the intervals' indexes (an odd value: never)");
+    /* when it is due: playing its second function, idle for the interval; never while on the first, FREE or Off */
+    c->alt_auto[CK_D] = 3;                                      /* 15 s */
+    CHECK(control_alt(&r, CK_D, CM_STOMP) == 0, "D is on its first function here");
+    CHECK(!control_alt_auto_due(&r, CK_D, CM_STOMP, 60000), "on the first function: never due");
+    control_alt_flip(&r, CK_D);
+    CHECK(control_alt(&r, CK_D, CM_STOMP) && !control_alt_auto_due(&r, CK_D, CM_STOMP, 0) &&
+          !control_alt_auto_due(&r, CK_D, CM_STOMP, 14999), "on the second function: not due before 15 s");
+    CHECK(control_alt_auto_due(&r, CK_D, CM_STOMP, 15000) && control_alt_auto_due(&r, CK_D, CM_STOMP, 600000),
+          "... due from 15 s on");
+    CHECK(!control_alt_auto_due(&r, CK_D, CM_PRESET, 600000), "in a mode where the key is FREE: never");
+    c->alt_auto[CK_D] = 0;
+    CHECK(!control_alt_auto_due(&r, CK_D, CM_STOMP, 600000), "Off: never due");
+    c->alt_auto[CK_D] = 1;
+    CHECK(!control_alt_auto_due(&r, CK_D, CM_STOMP, 4999) && control_alt_auto_due(&r, CK_D, CM_STOMP, 5000),
+          "5 s: due at 5000 ms");
+    c->alt_auto[CK_D] = 5;
+    CHECK(!control_alt_auto_due(&r, CK_D, CM_STOMP, 59999) && control_alt_auto_due(&r, CK_D, CM_STOMP, 60000),
+          "60 s: due at 60000 ms");
+    control_alt_flip(&r, CK_D);
+    CHECK(!control_alt_auto_due(&r, CK_D, CM_STOMP, 600000), "back on the first function: not due again");
     control_set_keymode(&r.global, CK_C, CM_STOMP, 0);
     r.global.alt_auto[CK_C] = c->alt_auto[CK_C] = 0;
     r.global.alt_auto[CK_D] = 0;

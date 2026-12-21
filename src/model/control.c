@@ -69,6 +69,12 @@ unsigned control_alt_auto(const struct rig *r, int key, int mode)
     return c->alt_auto[key] < ALT_AUTO_COUNT ? secs[c->alt_auto[key]] : 0;
 }
 
+int control_alt_auto_due(const struct rig *r, int key, int mode, uint32_t idle_ms)
+{
+    unsigned secs = control_alt(r, key, mode) ? control_alt_auto(r, key, mode) : 0;
+    return secs && idle_ms >= secs * 1000u;
+}
+
 int control_alt_auto_index(unsigned seconds)
 {
     static const uint8_t secs[ALT_AUTO_COUNT] = ALT_AUTO_SECONDS;
