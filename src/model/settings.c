@@ -131,7 +131,8 @@ void settings_load(struct settings *s, const struct preset_source *src)
     s->eq_profile = o.eq_profile < EQ_PROFILES ? o.eq_profile : 0;
     s->eq_outs = (uint8_t)((o.eq_outs ^ GEQ_OUT_DEFAULT) & GEQ_OUT_ALL);
     s->master_hold = o.master_hold <= 101 ? o.master_hold : 0;
-    s->stomp_view = o.stomp_view < SETTINGS_STOMP_VIEWS ? o.stomp_view : 0;
+    /* 3 was CHAIN + CARDS, taken out (CHAIN since) */
+    s->stomp_view = o.stomp_view < SETTINGS_STOMP_VIEWS ? o.stomp_view : o.stomp_view == 3 ? 2 : 0;
 }
 
 void settings_apply(const struct settings *s)

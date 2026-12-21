@@ -659,7 +659,7 @@ static float value_text(const struct ui_ctx *ui, int row, char *out, unsigned si
     }
     case R_STOMP_VIEW: {
         static const uint16_t views[SETTINGS_STOMP_VIEWS] = { MSG_SETTINGS_SCENE_CARDS, MSG_SETTINGS_STOMP_BADGES,
-                                                              MSG_SETTINGS_SCENE_CHAIN, MSG_SETTINGS_STOMP_CHAIN_CARDS };
+                                                              MSG_SETTINGS_SCENE_CHAIN };
         lv_snprintf(out, size, "%s", T(views[st->stomp_view < SETTINGS_STOMP_VIEWS ? st->stomp_view : 0]));
         return -1;
     }

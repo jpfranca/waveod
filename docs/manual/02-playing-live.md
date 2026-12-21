@@ -101,7 +101,7 @@ The line between the two rows says what the pairs do: `A + B` (`Tuner`), `B + C`
 ### The Stomp screen's views
 
 Settings › `Display` › `Stomp screen` ([`Display`](12-global.md#display)) chooses how this screen looks: `Cards`
-(above, as the pedal comes), `Cards + badges`, `Chain` or `Chain + cards`.
+(above, as the pedal comes), `Cards + badges` or `Chain`.
 
 ![The Stomp home screen with Stomp screen on Cards + badges](images/02_stomp_badges.png)
 
@@ -118,12 +118,7 @@ it, and **C** and **D** are cut in two, like the footswitches on the pedal: the 
 **BANK +**, the bottom halves **C** and **D**. Between the chain and the cards, the pairs' line says what `A + B`,
 `B + C` and `C + D` do. The preset's number and name are only in the top bar.
 
-![The Stomp home screen with Stomp screen on Chain + cards](images/02_stomp_chain_cards.png)
-
-`Chain + cards` is the same with the chain as the small map of the Scenes screen's chain views.
-
-On `Chain` and `Chain + cards` the chain is for looking only: tapping it does nothing. The cards work as in the table
-above.
+On `Chain` the chain is for looking only: tapping it does nothing. The cards work as in the table above.
 
 ## The Scenes home screen
 

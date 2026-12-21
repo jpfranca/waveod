@@ -1,6 +1,6 @@
 /*
  * 02 Stomp (tab STOMP): what each footswitch does in stomp mode, as cards laid like the footswitches on the pedal,
- * in one of four views (GLOBAL › DISPLAY › STOMP SCREEN):
+ * in one of three views (GLOBAL › DISPLAY › STOMP SCREEN):
  *
  *   CARDS  A-D along the bottom (usually CTRL 1-4, each switching its member blocks: the first one's name and how
  *          many more, whether it is on, what holding the key does), BANK - and BANK + above C and D, the preset's
@@ -11,7 +11,6 @@
  *          block as its tag over its effect's name, lit in its colour while on); A and B below it, C and D cut in
  *          two like the pedal's footswitches: BANK - and BANK + in their top halves; between the grid and the keys
  *          what the pairs do. The grid only shows.
- *   CHAIN + CARDS  the same with the chain as the SCENES tab's small map. The map only shows.
  *
  * Controls: footswitches (ui/footswitch.c), MENU press or EFX = chain tab, CTRL = the
  * footswitches and pedals (scr_control_map.c), knobs 1-3 = quick knobs (same as the home screen).
@@ -50,14 +49,14 @@
 #define B_KEYS_Y   (B_PAIRS_Y + B_PAIRS_H + FS_ROW_GAP)
 #define B_KEYS_H   (UI_H - 8 - B_KEYS_Y)
 
-/* the chain views: the map, the pairs' line, then the keys (C / D in halves under BANK - / +), tight for the halves'
+/* the chain view: the grid, the pairs' line, then the keys (C / D in halves under BANK - / +), tight for the halves'
    room */
 #define P_MAP_Y    (UI_TOPBAR_H + 1)
 #define P_PAIRS_Y  (P_MAP_Y + CHAIN_MAP_H)
 #define P_PAIRS_H  16
 #define P_KEYS_Y   (P_PAIRS_Y + P_PAIRS_H + 3)
 
-enum { V_CARDS, V_BADGES, V_CHAIN, V_CHAIN_CARDS };     /* settings.stomp_view */
+enum { V_CARDS, V_BADGES, V_CHAIN };     /* settings.stomp_view */
 
 struct pair {
     lv_obj_t *box, *keys, *name;
@@ -71,7 +70,7 @@ static struct {
     struct fs_corner corner;
     struct pair pairs[PAIRS];
     struct strip strip;                     /* CARDS + BADGES: the chain on one line */
-    /* the chain views */
+    /* the chain view */
     struct chain_map map;
 } s SDRAM_BSS;
 
@@ -156,14 +155,14 @@ static void refresh_pair(struct ui_ctx *ui, int i)
     lv_obj_set_width(p->name, nw > 0 ? nw : 1);
 }
 
-/* ---------------------------------------------------------------- the chain views */
+/* ---------------------------------------------------------------- the chain view */
 
-/* both chain views: the chain on top, the pairs' line under it; A and B below, C and D in halves under BANK - / +
-   (like the pedal's footswitches) */
+/* the chain on top, the pairs' line under it; A and B below, C and D in halves under BANK - / + (like the pedal's
+   footswitches) */
 static void create_chain(void)
 {
     int keys_y = P_KEYS_Y, key_h = UI_H - 8 - keys_y, half_h = (key_h - FS_ROW_GAP) / 2;
-    chain_map_create(&s.map, s.root, P_MAP_Y, s.view == V_CHAIN ? CHAIN_MAP_NAMED : CHAIN_MAP_SMALL);
+    chain_map_create(&s.map, s.root, P_MAP_Y, CHAIN_MAP_NAMED);
     create_pairs(P_PAIRS_Y, P_PAIRS_H);
     for (int i = 0; i < 2; i++)
         card(i, FS_CARD, FS_SUB | FS_FOOT, FS_COL_X(i), keys_y, FS_COL_W, key_h);

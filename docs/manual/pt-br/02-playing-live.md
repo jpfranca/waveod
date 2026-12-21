@@ -105,7 +105,7 @@ tocar nela não faz nada.
 ### As visualizações da tela Stomp
 
 O ajuste Settings › `Display` › `Stomp screen` ([`Display`](12-global.md#display)) escolhe a aparência desta tela:
-`Cards` (acima, como vem de fábrica), `Cards + badges`, `Chain` ou `Chain + cards`.
+`Cards` (acima, como vem de fábrica), `Cards + badges` ou `Chain`.
 
 ![A tela inicial do modo Stomp com Stomp screen em Cards + badges](../images/02_stomp_badges.png)
 
@@ -123,12 +123,7 @@ footswitches. **A** e **B** ficam abaixo dela, e **C** e **D** são cortados em 
 pedaleira: as metades de cima são **BANK −** e **BANK +**, as de baixo **C** e **D**. Entre a cadeia e os cartões, a linha dos
 pares diz o que `A + B`, `B + C` e `C + D` fazem. O número e o nome do preset ficam só na barra superior.
 
-![A tela inicial do modo Stomp com Stomp screen em Chain + cards](../images/02_stomp_chain_cards.png)
-
-`Chain + cards` é igual, com a cadeia como o pequeno mapa das visualizações da cadeia da tela de Cenas.
-
-Em `Chain` e `Chain + cards` a cadeia é só para ver: tocar nela não faz nada. Os cartões funcionam como na tabela
-acima.
+Em `Chain` a cadeia é só para ver: tocar nela não faz nada. Os cartões funcionam como na tabela acima.
 
 ## A tela inicial do modo Cenas
 

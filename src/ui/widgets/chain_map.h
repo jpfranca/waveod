@@ -2,10 +2,11 @@
  * The chain as a map that only shows (it takes no touch), laid like the CHAIN tab's grid: its rows (2 or 3), the
  * split and merge diamonds, each row's ends (a pill for an end of its own: IN, RTN, AUX, OUT, SND; a ring on the
  * wire for an end the mode links), every block lit in its colour while it is on. The footswitch homes show it over
- * their keys (the SCENES tab's CHAIN views, the STOMP tab's CHAIN views).
+ * their keys (the SCENES tab's CHAIN views, the STOMP tab's CHAIN view).
  *
  *   CHAIN_MAP_SMALL  a block as its category's icon and tag (the SCENES tab's map)
- *   CHAIN_MAP_NAMED  a block as the CHAIN tab's tile: its tag over its effect's name (three rows: the tag alone)
+ *   CHAIN_MAP_NAMED  a block as the CHAIN tab's tile: its tag over its effect's name (three rows: the tag alone);
+ *                    the STOMP tab's
  */
 #pragma once
 
