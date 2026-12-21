@@ -113,15 +113,15 @@ screen ([A block's screen](05-editing-blocks.md#a-blocks-screen)), hold it to tu
 
 On `Chain`, the preset's chain fills the top, drawn as on the chain screen: its two or three rows, the split and the
 merge where they are, and each block's category over its effect's name (with three rows, the category only). A
-block is in its colour while it is on, grey while it is off, and follows the footswitches. **A** to **D** sit below
-it; the preset's number and name are only in the top bar, and the **BANK −** and **BANK +** cards and the pairs' line
-are left out (the footswitches still work).
+block is in its colour while it is on, grey while it is off, and follows the footswitches. **A** and **B** sit below
+it, and **C** and **D** are cut in two, like the footswitches on the pedal: the top halves are **BANK −** and
+**BANK +**, the bottom halves **C** and **D**. The preset's number and name are only in the top bar, and the pairs'
+line is left out (the pairs still work).
 
 ![The Stomp home screen with Stomp screen on Chain + cards](images/02_stomp_chain_cards.png)
 
-`Chain + cards` shows the chain as the small map of the Scenes screen's chain views, with **A** and **B** below it
-and **C** and **D** cut in two, like the footswitches on the pedal: the top halves are **BANK −** and **BANK +**, the
-bottom halves **C** and **D**.
+`Chain + cards` shows the chain as the small map of the Scenes screen's chain views, with the pairs' line (`A + B`,
+`B + C`, `C + D`) under it and the cards laid out as on `Chain`.
 
 On `Chain` and `Chain + cards` the chain is for looking only: tapping it does nothing. The cards work as in the table
 above.
