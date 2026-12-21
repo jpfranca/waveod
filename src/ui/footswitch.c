@@ -34,7 +34,8 @@ static struct {
     int16_t again_index;
     uint32_t pressed_at[KEYS];
     uint32_t alt_at[KEYS];                  /* when a key was last stepped on or let go (an ALTERNATE key's auto off) */
-    int combo;                             /* pair index while its keys are down, -1 */
+    int alt_mode;                           /* the footswitch mode alt_at was last counted in */
+    int combo;                              /* pair index while its keys are down, -1 */
     uint8_t combo_held;                     /* the pair's long press ran (its press does not on release) */
     int repeat_fn;                          /* function repeated while a key is held, 0 = none */
     uint32_t repeat_at;
@@ -573,6 +574,11 @@ void footswitch_skip(struct ui_ctx *ui, const struct input_event *ev)
 static void alt_tick(struct ui_ctx *ui, uint32_t now)
 {
     int mode = footswitch_mode_bit(ui);
+    if (mode != fs.alt_mode) {              /* another footswitch mode: the keys' auto off counts from now */
+        fs.alt_mode = mode;
+        for (int k = 0; k < KEYS; k++)
+            fs.alt_at[k] = now;
+    }
     for (int k = 0; k < KEYS; k++) {
         uint8_t bit = (uint8_t)(1u << k);
         if (fs.down & bit)
