@@ -57,6 +57,12 @@ const standby: Row = { name: 'standby', get title() { return t('global.standby')
 const sceneView: Row = { name: 'scene_view', get title() { return t('global.scene_view'); }, optional: true,
                          control: choice('global.scene_cards', 'global.scene_chain', 'global.scene_chain_bank') };
 
+/** the STOMP tab: the cards (with the chain's tiles over them), the CHAIN tab's grid over A-D, or the chain's map over
+ *  A, B and C / D with BANK - / + (setting 47) */
+const stompView: Row = { name: 'stomp_view', get title() { return t('global.stomp_view'); }, optional: true,
+                         control: choice('global.scene_cards', 'global.stomp_badges', 'global.scene_chain',
+                                         'global.stomp_chain_cards') };
+
 /** the tuner's strummed view of the six strings (setting 43, tuner_mono: 1 = off, the one-note tuner only) */
 const tunerStrum: Row = { name: 'tuner_mono', get title() { return t('global.tuner_strum'); }, optional: true,
                           control: toggle('global.off', 'global.on') };
@@ -138,6 +144,7 @@ export const CARDS: Card[] = [
     standby,
     row('cursor', 'global.cursor', toggle('global.on_f', 'global.off_f')),
     sceneView,
+    stompView,
     language,
   ]),
   card('exp', 'global.card_exp', 'pedal', [

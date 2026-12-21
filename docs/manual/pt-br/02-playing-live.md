@@ -102,6 +102,35 @@ tocar nela não faz nada.
 | **EXIT** | Nada: esta é a tela inicial. |
 | Outros botões | Como em todas as telas ([O que os botões fazem em cada tela](01-getting-around.md#o-que-os-botões-fazem-em-cada-tela)). |
 
+### As visualizações da tela Stomp
+
+O ajuste Settings › `Display` › `Stomp screen` ([`Display`](12-global.md#display)) escolhe a aparência desta tela:
+`Cards` (acima, como vem de fábrica), `Cards + badges`, `Chain` ou `Chain + cards`.
+
+![A tela inicial do modo Stomp com Stomp screen em Cards + badges](../images/02_stomp_badges.png)
+
+`Cards + badges` acrescenta a cadeia numa linha logo abaixo da barra superior, como na tela inicial do modo Presets:
+a categoria de cada bloco na cor dele enquanto está ligado, cinza enquanto está desligado. Os cartões abaixo são os
+mesmos, um pouco mais baixos. Toque num bloco para abrir a tela dele ([A tela de um bloco](05-editing-blocks.md#a-tela-de-um-bloco)),
+segure para ligá-lo ou desligá-lo.
+
+![A tela inicial do modo Stomp com Stomp screen em Chain](../images/02_stomp_chain.png)
+
+Em `Chain`, a cadeia do preset ocupa a parte de cima, desenhada como na tela da cadeia: as duas ou três linhas dela,
+o split e o merge onde eles estão, e a categoria de cada bloco sobre o nome do efeito (com três linhas, só a
+categoria). Um bloco fica na cor dele enquanto está ligado, cinza enquanto está desligado, e acompanha os
+footswitches. **A** a **D** ficam abaixo dela; o número e o nome do preset ficam só na barra superior, e os cartões
+de **BANK −** e **BANK +** e a linha dos pares saem da tela (os footswitches continuam funcionando).
+
+![A tela inicial do modo Stomp com Stomp screen em Chain + cards](../images/02_stomp_chain_cards.png)
+
+`Chain + cards` mostra a cadeia como o pequeno mapa das visualizações da cadeia da tela de Cenas, com **A** e **B**
+abaixo dele e **C** e **D** cortados em dois, como os footswitches na pedaleira: as metades de cima são **BANK −** e
+**BANK +**, as de baixo **C** e **D**.
+
+Em `Chain` e `Chain + cards` a cadeia é só para ver: tocar nela não faz nada. Os cartões funcionam como na tabela
+acima.
+
 ## A tela inicial do modo Cenas
 
 ![A tela inicial no modo Cenas](../images/02_scenes.png)

@@ -4,6 +4,15 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 
 ## Não lançado
 
+- A tela inicial do modo Stomp pode mostrar a cadeia de sinal. Settings › `Display` › `Stomp screen` escolhe uma de
+  quatro visualizações: `Cards` (como antes, o ajuste de fábrica), `Cards + badges` (os blocos da cadeia numa linha
+  abaixo da barra superior, como na tela inicial do modo Presets), `Chain` (a cadeia desenhada como na tela da
+  cadeia, com o nome de cada efeito, acima de **A**–**D**) ou `Chain + cards` (o pequeno mapa da cadeia da tela de
+  Cenas, com **BANK −** / **BANK +** sobre **C** e **D**). Nas visualizações da cadeia ela é só para ver. Guardado
+  depois dos outros ajustes (registros antigos são lidos como `Cards`); ajuste 47 para o waveod Studio, que o mostra
+  em Global › Display. Veja
+  [As visualizações da tela Stomp](docs/manual/pt-br/02-playing-live.md#as-visualizações-da-tela-stomp).
+
 - Segunda função do footswitch: Auto off. Um footswitch ALTERNATE na segunda função volta sozinho para a primeira
   5, 10, 15, 30 ou 60 s depois da última pisada (Off = fica até você segurar). A linha Auto off da tela
   da tecla (e do editor de controles do waveod Studio) segue o ajuste da segunda função: o do próprio preset com

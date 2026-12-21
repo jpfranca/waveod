@@ -98,6 +98,34 @@ The line between the two rows says what the pairs do: `A + B` (`Tuner`), `B + C`
 | **EXIT** | Nothing: this is the home screen. |
 | Other buttons | As on every screen ([What the buttons do on each screen](01-getting-around.md#what-the-buttons-do-on-each-screen)). |
 
+### The Stomp screen's views
+
+Settings › `Display` › `Stomp screen` ([`Display`](12-global.md#display)) chooses how this screen looks: `Cards`
+(above, as the pedal comes), `Cards + badges`, `Chain` or `Chain + cards`.
+
+![The Stomp home screen with Stomp screen on Cards + badges](images/02_stomp_badges.png)
+
+`Cards + badges` adds the chain on one line under the top bar, as on the Presets home screen: each block's category
+in its colour while it is on, grey while it is off. The cards below are the same, a little lower. Tap a block for its
+screen ([A block's screen](05-editing-blocks.md#a-blocks-screen)), hold it to turn it on or off.
+
+![The Stomp home screen with Stomp screen on Chain](images/02_stomp_chain.png)
+
+On `Chain`, the preset's chain fills the top, drawn as on the chain screen: its two or three rows, the split and the
+merge where they are, and each block's category over its effect's name (with three rows, the category only). A
+block is in its colour while it is on, grey while it is off, and follows the footswitches. **A** to **D** sit below
+it; the preset's number and name are only in the top bar, and the **BANK −** and **BANK +** cards and the pairs' line
+are left out (the footswitches still work).
+
+![The Stomp home screen with Stomp screen on Chain + cards](images/02_stomp_chain_cards.png)
+
+`Chain + cards` shows the chain as the small map of the Scenes screen's chain views, with **A** and **B** below it
+and **C** and **D** cut in two, like the footswitches on the pedal: the top halves are **BANK −** and **BANK +**, the
+bottom halves **C** and **D**.
+
+On `Chain` and `Chain + cards` the chain is for looking only: tapping it does nothing. The cards work as in the table
+above.
+
 ## The Scenes home screen
 
 ![The home screen in Scenes mode](images/02_scenes.png)
