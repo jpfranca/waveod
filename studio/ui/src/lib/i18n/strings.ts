@@ -1698,6 +1698,8 @@ export type MsgKey =
   | 'global.scene_cards'
   | 'global.scene_chain'
   | 'global.scene_chain_bank'
+  | 'global.stomp_view'
+  | 'global.stomp_badges'
   | 'global.pedal_language'
   | 'global.card_exp'
   | 'global.exp_note'
@@ -3633,6 +3635,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Cards",
     "global.scene_chain": "Chain",
     "global.scene_chain_bank": "Chain + bank",
+    "global.stomp_view": "Stomp screen",
+    "global.stomp_badges": "Cards + badges",
     "global.pedal_language": "Pedal language",
     "global.card_exp": "EXP pedals",
     "global.exp_note": "Calibrate on the pedal: GLOBAL › EXP PEDALS › CALIBRATE.",
@@ -5567,6 +5571,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Cartões",
     "global.scene_chain": "Cadeia",
     "global.scene_chain_bank": "Cadeia + banco",
+    "global.stomp_view": "Tela stomp",
+    "global.stomp_badges": "Cartões + badges",
     "global.pedal_language": "Idioma do pedal",
     "global.card_exp": "Pedais EXP",
     "global.exp_note": "Calibre no pedal: GLOBAL › PEDAIS EXP › CALIBRAR.",
@@ -7501,6 +7507,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Tarjetas",
     "global.scene_chain": "Cadena",
     "global.scene_chain_bank": "Cadena + banco",
+    "global.stomp_view": "Pantalla stomp",
+    "global.stomp_badges": "Tarjetas + etiquetas",
     "global.pedal_language": "Idioma del pedal",
     "global.card_exp": "Pedales EXP",
     "global.exp_note": "Calibra en el pedal: GLOBAL › PEDALES EXP › CALIBRAR.",
@@ -9435,6 +9443,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Karten",
     "global.scene_chain": "Kette",
     "global.scene_chain_bank": "Kette + Bank",
+    "global.stomp_view": "Stomp-Ansicht",
+    "global.stomp_badges": "Karten + Badges",
     "global.pedal_language": "Sprache des Pedals",
     "global.card_exp": "EXP-Pedale",
     "global.exp_note": "Kalibrieren Sie am Pedal: GLOBAL › EXP-PEDALE › KALIBRIEREN.",
@@ -11369,6 +11379,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Schede",
     "global.scene_chain": "Catena",
     "global.scene_chain_bank": "Catena + banco",
+    "global.stomp_view": "Schermata stomp",
+    "global.stomp_badges": "Schede + badge",
     "global.pedal_language": "Lingua del pedale",
     "global.card_exp": "Pedali EXP",
     "global.exp_note": "Calibra sul pedale: GLOBAL › PEDALI EXP › CALIBRA.",

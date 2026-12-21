@@ -46,6 +46,9 @@ struct settings {
     uint8_t eq_outs;                        /* the outputs the global EQ is on: dsp/global_eq.h GEQ_OUT_* bits */
     uint8_t master_hold;                    /* MASTER held at level master_hold - 1 (0..100) after a change of what it
                                                turns, until the knob reaches it; 0 = not held (model/io_volume.h) */
+    uint8_t stomp_view;                     /* the stomp tab: 0 the cards, 1 the cards under the chain's tiles, 2 the
+                                               chain tab's grid over the pairs, A, B and C / D under BANK - / +
+                                               (SETTINGS_STOMP_VIEWS) */
 };
 
 #define EQ_PROFILES 10                       /* the global EQ's profiles (model/eq_profile.h) */
@@ -55,6 +58,7 @@ extern const uint16_t settings_spill_ms[SETTINGS_SPILL_CHOICES];     /* 0 (off),
 
 #define SETTINGS_CPU_CHOICES 5
 #define SETTINGS_SCENE_VIEWS 3
+#define SETTINGS_STOMP_VIEWS 3
 #define SETTINGS_THEMES 4
 extern const uint16_t settings_cpu_mhz[SETTINGS_CPU_CHOICES];        /* 600, 696, 720, 792, 816 */
 
