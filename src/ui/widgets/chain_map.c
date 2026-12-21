@@ -20,8 +20,9 @@ static const struct geo {
     int16_t port;
 } geos[2] = {
     [CHAIN_MAP_SMALL] = { 44, 68, 52, 26, 36, 24, 32, 22, 458, 16, 3, 446, 30, 8 },
-    /* the CHAIN tab's grid (scr_chain.c) */
-    [CHAIN_MAP_NAMED] = { 46, 66, 59, 40, 48, 26, 31, 20, 460, 20, UI_GUTTER, UI_W - UI_GUTTER - 26, 26, 10 },
+    /* the CHAIN tab's grid (scr_chain.c), its two rows 4 px lower (still TILE_NAMED_H: the name under the tag) so
+       that the map keeps a margin above and below them */
+    [CHAIN_MAP_NAMED] = { 46, 66, 59, 36, 44, 26, 31, 20, 460, 20, UI_GUTTER, UI_W - UI_GUTTER - 26, 26, 10 },
 };
 
 static const struct geo *geo(const struct chain_map *m)

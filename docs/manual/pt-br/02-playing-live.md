@@ -120,13 +120,12 @@ Em `Chain`, a cadeia do preset ocupa a parte de cima, desenhada como na tela da 
 o split e o merge onde eles estão, e a categoria de cada bloco sobre o nome do efeito (com três linhas, só a
 categoria). Um bloco fica na cor dele enquanto está ligado, cinza enquanto está desligado, e acompanha os
 footswitches. **A** e **B** ficam abaixo dela, e **C** e **D** são cortados em dois, como os footswitches na
-pedaleira: as metades de cima são **BANK −** e **BANK +**, as de baixo **C** e **D**. O número e o nome do preset
-ficam só na barra superior, e a linha dos pares sai da tela (os pares continuam funcionando).
+pedaleira: as metades de cima são **BANK −** e **BANK +**, as de baixo **C** e **D**. Entre a cadeia e os cartões, a linha dos
+pares diz o que `A + B`, `B + C` e `C + D` fazem. O número e o nome do preset ficam só na barra superior.
 
 ![A tela inicial do modo Stomp com Stomp screen em Chain + cards](../images/02_stomp_chain_cards.png)
 
-`Chain + cards` mostra a cadeia como o pequeno mapa das visualizações da cadeia da tela de Cenas, com a linha dos
-pares (`A + B`, `B + C`, `C + D`) logo abaixo dele e os cartões organizados como em `Chain`.
+`Chain + cards` é igual, com a cadeia como o pequeno mapa das visualizações da cadeia da tela de Cenas.
 
 Em `Chain` e `Chain + cards` a cadeia é só para ver: tocar nela não faz nada. Os cartões funcionam como na tabela
 acima.

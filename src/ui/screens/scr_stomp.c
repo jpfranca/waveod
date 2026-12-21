@@ -9,9 +9,9 @@
  *          cards a little lower.
  *   CHAIN  the chain as the CHAIN tab's grid on top (its rows, the split and merge diamonds, each row's ends, every
  *          block as its tag over its effect's name, lit in its colour while on); A and B below it, C and D cut in
- *          two like the pedal's footswitches: BANK - and BANK + in their top halves. The grid only shows.
- *   CHAIN + CARDS  the chain as the SCENES tab's small map, the pairs' line under it, then the keys as on CHAIN.
- *          The map only shows.
+ *          two like the pedal's footswitches: BANK - and BANK + in their top halves; between the grid and the keys
+ *          what the pairs do. The grid only shows.
+ *   CHAIN + CARDS  the same with the chain as the SCENES tab's small map. The map only shows.
  *
  * Controls: footswitches (ui/footswitch.c), MENU press or EFX = chain tab, CTRL = the
  * footswitches and pedals (scr_control_map.c), knobs 1-3 = quick knobs (same as the home screen).
@@ -50,10 +50,9 @@
 #define B_KEYS_Y   (B_PAIRS_Y + B_PAIRS_H + FS_ROW_GAP)
 #define B_KEYS_H   (UI_H - 8 - B_KEYS_Y)
 
-/* the chain views: the map, then the keys (C / D in halves under BANK - / +); CHAIN + CARDS: the pairs between */
-#define MAP_Y      (UI_TOPBAR_H + 4)
-#define KEYS_Y     (MAP_Y + CHAIN_MAP_H + 8)
-#define P_MAP_Y    (UI_TOPBAR_H + 1)            /* CHAIN + CARDS: tighter, for the halves' room */
+/* the chain views: the map, the pairs' line, then the keys (C / D in halves under BANK - / +), tight for the halves'
+   room */
+#define P_MAP_Y    (UI_TOPBAR_H + 1)
 #define P_PAIRS_Y  (P_MAP_Y + CHAIN_MAP_H)
 #define P_PAIRS_H  16
 #define P_KEYS_Y   (P_PAIRS_Y + P_PAIRS_H + 3)
@@ -159,15 +158,13 @@ static void refresh_pair(struct ui_ctx *ui, int i)
 
 /* ---------------------------------------------------------------- the chain views */
 
-/* both chain views: the chain on top; A and B below it, C and D in halves under BANK - / + (like the pedal's
-   footswitches); CHAIN + CARDS has the pairs' line between the chain and the keys */
+/* both chain views: the chain on top, the pairs' line under it; A and B below, C and D in halves under BANK - / +
+   (like the pedal's footswitches) */
 static void create_chain(void)
 {
-    int named = s.view == V_CHAIN;
-    int keys_y = named ? KEYS_Y : P_KEYS_Y, key_h = UI_H - 8 - keys_y, half_h = (key_h - FS_ROW_GAP) / 2;
-    chain_map_create(&s.map, s.root, named ? MAP_Y : P_MAP_Y, named ? CHAIN_MAP_NAMED : CHAIN_MAP_SMALL);
-    if (!named)
-        create_pairs(P_PAIRS_Y, P_PAIRS_H);
+    int keys_y = P_KEYS_Y, key_h = UI_H - 8 - keys_y, half_h = (key_h - FS_ROW_GAP) / 2;
+    chain_map_create(&s.map, s.root, P_MAP_Y, s.view == V_CHAIN ? CHAIN_MAP_NAMED : CHAIN_MAP_SMALL);
+    create_pairs(P_PAIRS_Y, P_PAIRS_H);
     for (int i = 0; i < 2; i++)
         card(i, FS_CARD, FS_SUB | FS_FOOT, FS_COL_X(i), keys_y, FS_COL_W, key_h);
     for (int i = 2; i < 4; i++)
@@ -211,7 +208,7 @@ static void refresh(struct ui_ctx *ui)
         fs_corner_set(&s.corner, ui->rig->index, ui->rig->preset.name);
     else
         chain_map_refresh(&s.map, ui);
-    if (s.pairs[0].box)                     /* every view but CHAIN */
+    if (s.pairs[0].box)                     /* every view has them */
         for (int i = 0; i < PAIRS; i++)
             refresh_pair(ui, i);
     for (int i = 0; i < STOMP_COUNT; i++)           /* footswitch i is key i (A-D, BANK -, BANK +) */

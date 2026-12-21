@@ -6,9 +6,9 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
 
 - The Stomp home screen can show the signal chain. Settings › `Display` › `Stomp screen` picks one of four views:
   `Cards` (as before, the factory setting), `Cards + badges` (the chain's blocks on one line under the top bar, as
-  on the Presets home screen), `Chain` (the chain drawn as on the chain screen, with each effect's name, above
-  **A**, **B** and **C** / **D** cut in two under **BANK −** / **BANK +**) or `Chain + cards` (the Scenes screen's
-  small map of the chain, what the pairs **A + B**, **B + C**, **C + D** do, and the same cards). In the chain views the chain only shows. Stored after the other settings (older records read as
+  on the Presets home screen), `Chain` (the chain drawn as on the chain screen, with each effect's name, what the
+  pairs **A + B**, **B + C**, **C + D** do, then **A**, **B** and **C** / **D** cut in two under **BANK −** /
+  **BANK +**) or `Chain + cards` (the same with the Scenes screen's small map of the chain). In the chain views the chain only shows. Stored after the other settings (older records read as
   `Cards`); setting 47 for waveod Studio, which shows it in Global › Display. See
   [The Stomp screen's views](docs/manual/02-playing-live.md#the-stomp-screens-views).
 
