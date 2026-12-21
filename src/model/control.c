@@ -59,6 +59,25 @@ int control_alt(const struct rig *r, int key, int mode)
     return key >= 0 && key < CK_KEYS && (r->alt_keys >> key & 1) && control_alternate(r, key, mode);
 }
 
+unsigned control_alt_auto(const struct rig *r, int key, int mode)
+{
+    if (key < 0 || key >= CK_KEYS || !control_alternate(r, key, mode))
+        return 0;
+    const struct preset_controls *c = r->preset.controls.keymode[key] & KM_SET(mode) ? &r->preset.controls
+                                                                                    : &r->global;
+    static const uint8_t secs[ALT_AUTO_COUNT] = ALT_AUTO_SECONDS;
+    return c->alt_auto[key] < ALT_AUTO_COUNT ? secs[c->alt_auto[key]] : 0;
+}
+
+int control_alt_auto_index(unsigned seconds)
+{
+    static const uint8_t secs[ALT_AUTO_COUNT] = ALT_AUTO_SECONDS;
+    for (int i = 0; i < ALT_AUTO_COUNT; i++)
+        if (secs[i] == seconds)
+            return i;
+    return 0;
+}
+
 void control_alt_flip(struct rig *r, int key)
 {
     if (key >= 0 && key < CK_KEYS)

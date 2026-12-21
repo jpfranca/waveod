@@ -33,7 +33,8 @@ static struct {
     uint8_t again;                          /* keys stepped on as the preset key (preset_key), of preset again_index */
     int16_t again_index;
     uint32_t pressed_at[KEYS];
-    int combo;                              /* pair index while its keys are down, -1 */
+    uint32_t alt_at[KEYS];                  /* when a key was last stepped on or let go (an ALTERNATE key's auto off) */
+    int combo;                             /* pair index while its keys are down, -1 */
     uint8_t combo_held;                     /* the pair's long press ran (its press does not on release) */
     int repeat_fn;                          /* function repeated while a key is held, 0 = none */
     uint32_t repeat_at;
@@ -435,6 +436,7 @@ int footswitch_input(struct ui_ctx *ui, const struct input_event *ev)
         fs.fired &= (uint8_t)~bit;
         fs.pending &= (uint8_t)~bit;
         fs.pressed_at[k] = now;
+        fs.alt_at[k] = now;
         fs.again &= (uint8_t)~bit;
         /* (told before anything of this press runs: a preset this very step loads is not stepped on again) */
         if (!ui->learned && preset_key(ui, k, footswitch_mode_bit(ui))) {
@@ -498,6 +500,7 @@ int footswitch_input(struct ui_ctx *ui, const struct input_event *ev)
     if (ev->type == IN_RELEASE) {
         int mode = footswitch_mode_bit(ui);
         fs.down &= (uint8_t)~bit;
+        fs.alt_at[k] = now;
         fs.repeat_fn = 0;
         if (!(fs.switched & bit))           /* (switched: an ALTERNATE key, without momentary links) */
             moment(ui, k, 0);
@@ -572,6 +575,20 @@ static void alt_tick(struct ui_ctx *ui, uint32_t now)
     int mode = footswitch_mode_bit(ui);
     for (int k = 0; k < KEYS; k++) {
         uint8_t bit = (uint8_t)(1u << k);
+        if (fs.down & bit)
+            fs.alt_at[k] = now;             /* a key held is a key in use */
+        else if (control_alt(ui->rig, k, mode) && !ui->learned) {
+            /* auto off: switched to the second function, not stepped on for the key's seconds: the first again */
+            unsigned secs = control_alt_auto(ui->rig, k, mode);
+            if (secs && now - fs.alt_at[k] >= secs * 1000u) {
+                control_alt_flip(ui->rig, k);
+                char text[48];
+                lv_snprintf(text, sizeof text, T(MSG_FS_ALT_OFF), ui_key_name(k));
+                ui_toast(text);
+                ui_changed();
+                continue;
+            }
+        }
         if (!(fs.down & bit) || (fs.switched & bit) || (fs.in_combo & bit) || ui->learned ||
             now - fs.pressed_at[k] < ALT_HOLD_MS || !control_alternate(ui->rig, k, mode))
             continue;

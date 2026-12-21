@@ -749,6 +749,25 @@ static void test_alt(void)
     CHECK(strcmp(control_label(&r, CK_D, CM_STOMP), "TAP 2") == 0, "switched: the second function's");
     control_alt_flip(&r, CK_D);
 
+    /* auto off: kept where the second function is decided (the preset's own, else the global table's) */
+    r.global.alt_auto[CK_D] = 2;
+    c->alt_auto[CK_D] = 0;
+    CHECK(control_alt_auto(&r, CK_D, CM_STOMP) == 0, "the preset's own second function: its auto off (never), not the global one");
+    c->alt_auto[CK_D] = 4;
+    CHECK(control_alt_auto(&r, CK_D, CM_STOMP) == 30 && control_alt_auto(&r, CK_D, CM_PRESET) == 0,
+          "... 30 s in stomp mode; a key FREE in another mode has none");
+    control_set_keymode(&r.global, CK_C, CM_STOMP, 1);
+    r.global.alt_auto[CK_C] = 5;
+    c->alt_auto[CK_C] = 1;
+    CHECK(control_alt_auto(&r, CK_C, CM_STOMP) == 60, "following every preset: the global table's auto off (60 s)");
+    r.global.alt_auto[CK_C] = 1;
+    CHECK(control_alt_auto(&r, CK_C, CM_STOMP) == 5 && control_alt_auto_index(5) == 1 && control_alt_auto_index(60) == 5 &&
+          control_alt_auto_index(7) == 0, "5 s; the intervals' indexes (an odd value: never)");
+    control_set_keymode(&r.global, CK_C, CM_STOMP, 0);
+    r.global.alt_auto[CK_C] = c->alt_auto[CK_C] = 0;
+    r.global.alt_auto[CK_D] = 0;
+    c->alt_auto[CK_D] = 0;
+
     /* stored and read back: when + 0x80, the modes after the labels, the scene mode colours after them, then the
        second functions' colours and names */
     static uint8_t buf[WVP_MAX];
@@ -766,9 +785,24 @@ static void test_alt(void)
           strcmp(back.alt_label[CK_D], "TAP 2") == 0 && strcmp(back.label[CK_D], "DRIVE") == 0 &&
           back.alt_label[CK_A][0] == 0 && back.alt_colour[CK_A] == 0,
           "... and the second function's colours and name");
+    c->alt_auto[CK_D] = 3;                                      /* auto off: 15 s, kept after the names */
+    c->alt_auto[CK_A] = ALT_AUTO_COUNT + 2;                     /* (out of range: never) */
+    int na = wvp_encode_controls(c, buf, sizeof buf);
+    CHECK(na == n && wvp_decode_controls(buf, (unsigned)na, &back) == 0 && back.alt_auto[CK_D] == 3 &&
+          back.alt_auto[CK_A] == 0,
+          "the keys' auto off stored after the names and read back (an index out of range reads as never)");
+    c->alt_auto[CK_D] = c->alt_auto[CK_A] = 0;
+    n = wvp_encode_controls(c, buf, sizeof buf);
     unsigned full = (unsigned)(buf[1] | buf[2] << 8);
-    unsigned second = 3 * CK_KEYS + (unsigned)strlen("TAP 2");  /* two colours and a name's length per key, the name */
-    unsigned len = full - second;                               /* firmware from before the second function's */
+    unsigned autos = CK_KEYS;                                   /* a byte per key */
+    unsigned second = 3 * CK_KEYS + (unsigned)strlen("TAP 2") + autos;   /* two colours and a name's length per key, the name */
+    unsigned len = full - autos;                                /* firmware from before the auto off */
+    buf[1] = (uint8_t)len;
+    buf[2] = (uint8_t)(len >> 8);
+    back.alt_auto[CK_D] = 9;
+    CHECK(wvp_decode_controls(buf, (unsigned)n - autos, &back) == 0 && back.alt_auto[CK_D] == 0 &&
+          strcmp(back.alt_label[CK_D], "TAP 2") == 0, "a table without the auto off: never, the rest kept");
+    len = full - second;                                        /* firmware from before the second function's */
     buf[1] = (uint8_t)len;
     buf[2] = (uint8_t)(len >> 8);
     CHECK(wvp_decode_controls(buf, (unsigned)n - second, &back) == 0 && back.alt_colour[CK_D] == 0 &&
