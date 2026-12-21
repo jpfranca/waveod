@@ -12,6 +12,10 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   setting 47 for waveod Studio, which shows it in Global › Display. See
   [The Stomp screen's views](docs/manual/02-playing-live.md#the-stomp-screens-views).
 
+- Scenes home, `Chain` and `Chain + bank` views: the chain map's **IN** end is as narrow as it should be (it came
+  out as wide as **OUT L**, its width test reading past the end of the text). The map is now one piece shared with
+  the Stomp home's `Chain` view.
+
 - Footswitch second function: Auto off. An ALTERNATE footswitch switched to its second function goes back to the
   first by itself 5, 10, 15, 30 or 60 s after it was last stepped on (Off = stays until held). The line
   Auto off of the key's screen (and waveod Studio's controls editor) follows the second function's setting: the

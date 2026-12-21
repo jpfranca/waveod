@@ -13,6 +13,10 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
   Global › Display. Veja
   [As visualizações da tela Stomp](docs/manual/pt-br/02-playing-live.md#as-visualizações-da-tela-stomp).
 
+- Tela inicial do modo Cenas, visualizações `Chain` e `Chain + bank`: a ponta **IN** do mapa da cadeia tem a
+  largura certa (saía tão larga quanto **OUT L**, porque o teste de largura lia além do fim do texto). O mapa agora
+  é uma peça só, compartilhada com a visualização `Chain` da tela inicial do modo Stomp.
+
 - Segunda função do footswitch: Auto off. Um footswitch ALTERNATE na segunda função volta sozinho para a primeira
   5, 10, 15, 30 ou 60 s depois da última pisada (Off = fica até você segurar). A linha Auto off da tela
   da tecla (e do editor de controles do waveod Studio) segue o ajuste da segunda função: o do próprio preset com

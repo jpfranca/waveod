@@ -414,11 +414,65 @@ static void test_preset_meter(void)
     CHECK(fabs(m4 / m1 - 0.795) < 0.03, "after 300 ms the PRESET meter at x %.3f of its level", m4 / m1);
 }
 
+/* GLOBAL › DISPLAY › STOMP SCREEN (settings.stomp_view): stored in byte 27, the pad after master_hold until then */
+static void test_stomp_view(void)
+{
+    enum { AT = 27 };
+    struct settings s = fresh(), t;
+    CHECK(s.stomp_view == 0 && SETTINGS_STOMP_VIEWS == 3, "the stomp view's default %d (cards), of %d",
+          s.stomp_view, SETTINGS_STOMP_VIEWS);
+
+    /* nothing stored and only the defaults: nothing written; the stomp view alone set: written */
+    int writes = record_writes;
+    settings_save(&s, 0);
+    CHECK(record_writes == writes && record_len < 0, "the defaults written");
+    s.stomp_view = 1;
+    settings_save(&s, 0);
+    CHECK(record_writes == writes + 1, "a stomp view other than the cards not written");
+
+    /* each view read back, in its byte; the record's size as before (the byte was its pad) */
+    for (int v = 0; v < SETTINGS_STOMP_VIEWS; v++) {
+        s = fresh();
+        s.stomp_view = (uint8_t)v;
+        s.scene_view = 2;                   /* its neighbour among the views: kept apart */
+        s.master_hold = 51;                 /* the byte before */
+        settings_save(&s, 0);
+        CHECK(record_len == 28 && record[AT] == v, "view %d stored as %d (record of %d)", v, record[AT], record_len);
+        settings_load(&t, 0);
+        CHECK(t.stomp_view == v && t.scene_view == 2 && t.master_hold == 51, "view %d read back as %d (scenes %d, "
+              "hold %d)", v, t.stomp_view, t.scene_view, t.master_hold);
+    }
+
+    /* an older record: no byte (the first builds of the volumes), or the pad written 0: the cards */
+    record_len = 26;
+    settings_load(&t, 0);
+    CHECK(t.stomp_view == 0, "a record without the byte read as view %d", t.stomp_view);
+    record_len = 28;
+    record[AT] = 0;
+    settings_load(&t, 0);
+    CHECK(t.stomp_view == 0 && t.master_hold == 51, "a record with the pad read as view %d", t.stomp_view);
+
+    /* 3 was CHAIN + CARDS, taken out: CHAIN; anything beyond: the cards */
+    record[AT] = 3;
+    settings_load(&t, 0);
+    CHECK(t.stomp_view == 2, "the former CHAIN + CARDS read as view %d", t.stomp_view);
+    for (int v = 4; v < 256; v++) {
+        record[AT] = (uint8_t)v;
+        settings_load(&t, 0);
+        if (t.stomp_view != 0) {
+            CHECK(0, "view %d out of range read as %d", v, t.stomp_view);
+            break;
+        }
+    }
+    CHECK(1, "views 4..255 read as the cards");
+}
+
 int main(void)
 {
     test_defaults();
     test_gains();
     test_hold();
+    test_stomp_view();
     test_preset_meter();
     printf("%d checks, %d failed\n", test_checks, test_failures);
     return test_failures ? 1 : 0;
