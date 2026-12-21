@@ -4,6 +4,15 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 
 ## Não lançado
 
+- Genesis Reverb (RVB › Genesis Reverb), um módulo com quatro reverbs escolhidos em TYPE: Spring (duas molas
+  dispersivas, primeiro eco 33 ms depois da entrada), Steel (uma placa de aço), Cathedral (linhas longas,
+  reflexões iniciais, um decaimento escuro de pedra) e Luna (uma nuvem ambiente que floresce). Ele substitui os
+  quatro módulos Genesis da primeira versão, que nunca foram lançados, e corrige o que eles faziam errado: TRAILS
+  agora deixa a cauda tocar com o bloco em bypass, PREDELAY move o som, os agudos do Cathedral e do Luna decaem mais
+  rápido que os médios (decaíam mais devagar), e TIME é o decaimento em 1 kHz nos quatro. Botões novos: DAMPING
+  (quão rápido os agudos morrem), DIFFUSION e WIDTH. TAIL MOD (Vibrato, Chorus, Phaser, Tremolo na cauda) agora
+  começa em Off, troca de modo sem estalo e lê o delay com interpolação cúbica. Trocar o tipo faz a cauda antiga
+  sumir e limpa as linhas dela em segundo plano. Veja docs/genesis.md.
 - O waveod Studio explora o [TONE3000](https://www.tone3000.com): nas telas NAM e IRs, Browse TONE3000 abre o
   catálogo numa janela do próprio Studio, mostrando só o que o slot aceita (capturas NAM A2, que rodam no motor NAM
   do pedal, ou IRs). Entre na sua conta uma vez, escolha um tone e o Studio lista os modelos dele com o criador, o

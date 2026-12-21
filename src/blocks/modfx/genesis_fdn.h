@@ -1,306 +1,288 @@
 /*
- * Shared 16-line half-rate (22.05 kHz) Householder FDN reverb + Genesis tail modulation,
- * parameterized per model (Cathedral, Luna/Cloud, Steel Plate).
+ * The Genesis reverb's feedback-delay-network engine (Steel, Cathedral, Luna; docs/genesis.md): 16 lines at half the
+ * rate (22.05 kHz) behind a 64-tap decimator, per line a chain of first-order all-passes (the dispersion, Steel's
+ * plate), the damping one-pole and the low shelf, the Householder feedback, L from the lines, R from short output
+ * lines, a 2x interpolator. A type adds, from its table:
+ *   - input diffusion: four Schroeder all-passes (gain 0.707) mixed in by `ap_mix` (Cathedral, Luna: the bloom);
+ *   - early reflections: 8 taps a side, read from the predelay line behind the type's onset (Cathedral, Luna);
+ *   - line modulation: every `mod_step`-th line read at a position moved by one of four LFOs (L, R, -L, -R).
  *
- * Zero mutable statics: all state lives in `struct gfdn_state` (OCRAM) and `buffer` (SDRAM).
+ * Zero mutable statics: the state is `struct gf`, the lines are in the block's buffer (a type's layout, gf_layout).
  */
 #pragma once
 
 #include "rvb.h"
-#include "genesis_tail.h"
 
-#define GFDN_N  RVB_N
-#define GFDN_H  (GFDN_N / 2)
-#define GFDN_NL 16
-#define GFDN_MAX_LINE 6800u
-#define GFDN_LEN16(n) ((((uint32_t)(n)) + 15u) & ~15u)
-#define GFDN_PD_LEN   GFDN_LEN16(22050u + 64u)
-#define GFDN_FDN_LEN  GFDN_LEN16(GFDN_MAX_LINE + 32u)
-#define GFDN_OUT_LEN  GFDN_LEN16(1200u + 32u)
-#define GFDN_AP_LEN   4u
-#define GFDN_DIFF_LEN 320u
-#define GFDN_BUF_FLOATS \
-    (GFDN_PD_LEN + GFDN_NL * GFDN_FDN_LEN + GFDN_NL * GFDN_OUT_LEN + GFDN_NL * GFDN_AP_LEN + 4u * GFDN_DIFF_LEN + GENESIS_TAIL_FLOATS)
+#define GF_N  RVB_N
+#define GF_H  (GF_N / 2)
+#define GF_NL 16
+#define GF_MAX_NST 32u
 
-enum {
-    GK_TIME, GK_PREDELAY, GK_MIX, GK_LEVEL, GK_HICUT, GK_LOWCUT,
-    GK_TAIL_MOD, GK_MOD_RATE, GK_MOD_DEPTH, GK_MOD_MIX, GK_SPILL, GK_NKNOBS
+/* the early reflections: onset and tap delays in frames at 48 kHz (full rate), tap gains, the level of the sum */
+struct gf_er {
+    uint16_t df;
+    uint16_t dl[8], dr[8];
+    float gl[8], gr[8];
+    float gain;
+    uint16_t apd[4];             /* the sum's diffusion: four short all-passes, frames at 48 kHz */
+    float ap;                    /* mixed in by this much */
 };
 
-struct gfdn_cfg {
-    uint16_t delay[GFDN_NL];   /* line delays at 48 kHz (scaled by rvb_scaled) */
-    uint8_t nst;               /* dispersion all-pass stages per line (0..4) */
-    float ap_g;                /* dispersion all-pass coefficient */
-    float diff;                /* Householder diffusion (0..1) */
-    float r13;                 /* HF damping ratio (>1 = darker, ~1.1 = bright) */
-    float p37;                 /* LF damping ratio */
-    float p38;                 /* LF shelf corner (Hz) */
-    float tap;                 /* R output tap fraction */
-    float width;               /* stereo width */
-    float in_diff;             /* input diffusion all-pass coeff (0 = off, >0 = cloud bloom) */
+struct gf_cfg {
+    uint16_t delay[GF_NL];       /* line delays, frames at 48 kHz at the engine's rate (scaled by rvb_scaled) */
+    uint16_t apd[4];             /* input all-pass delays, the same units */
+    float ap_mix;                /* input diffusion mixed in, 0 = none */
+    const struct gf_er *er;      /* early reflections or 0 */
+    uint8_t nst, mod_step;       /* dispersion stages per line (0..GF_MAX_NST); lines per modulated one (0 = none) */
+    float ap_g;                  /* dispersion all-pass coefficient */
+    float diff;                  /* Householder amount at Diffusion 50 % */
+    float r13, p37, p38;         /* decay at the engine's Nyquist and at DC relative to Time, the shelf's corner (Hz) */
+    float tap;                   /* R's output tap, as a fraction of a line (x 1/4) */
+    float lamp, lrate;           /* modulation: swing in frames at the engine's rate, Hz */
 };
 
-struct gfdn_design {
-    int spill;
-    uint32_t delay[GFDN_NL], tap[GFDN_NL];
-    struct rvb_fdes f;
-    struct rvb_damp damp[GFDN_NL];
+/* what the knobs say, in the engine's terms */
+struct gf_knobs {
+    float time, r13_mul, diff_mul, width;
+};
+
+struct gf_des {
+    uint32_t delay[GF_NL], tap[GF_NL], apd[4], erl[8], err[8], erapd[4];
+    struct rvb_damp damp[GF_NL];
     struct op tone1, tone2;
-    struct genesis_tail_des tail;
-    float kf, gw, gd;
+    float kf, ap_mix, er_gain, lfo_inc, width;
 };
 
-struct gfdn_state {
-    struct rline pd, fdn[GFDN_NL], out[GFDN_NL], diff[4];
+struct gf {
+    struct rline fdn[GF_NL], out[GF_NL], diff[4], erap[8];
     float *aps;
-    float knobs[GK_NKNOBS];
-    int designed, idle, quiet;
-    struct gfdn_design d;
-    struct rvb_front fr;
-    struct genesis_tail_state tail;
-    float sd[GFDN_NL][2];
-    float dn[64 - 2 + GFDN_N], up[2][31 + GFDN_H];
+    struct gf_des d;
+    float ph, sd[GF_NL][2];
+    float dn[64 - 2 + GF_N], up[2][31 + GF_H];
     float s_t1[2], s_t2[2];
-    float gw, gd, gt;
 };
 
-static inline void gfdn_design(struct gfdn_state *s, const struct gfdn_cfg *cfg, const float *k, float fs)
+#define GF_LEN16(n) ((((uint32_t)(n)) + 15u) & ~15u)
+
+static inline uint32_t gf_tap_of(const struct gf_cfg *c, uint32_t delay)
 {
-    struct gfdn_design *d = &s->d;
-    const float fe = 0.5f * fs;
-    d->spill = k[GK_SPILL] >= 0.5f;
-    rvb_front_design(&d->f, k, GK_PREDELAY, GK_LOWCUT, GK_HICUT, 5, 0.0f, 0.0f, 0.707f, 0.707f, 0.9989f, 1, fs);
-
-    const float time = wvfx_clamp(k[GK_TIME], 0.2f, 30.0f);
-    const float tq = 0.25f * cfg->tap;
-    float rsum = 0.0f;
-    for (int i = 0; i < GFDN_NL; i++) {
-        d->delay[i] = rvb_scaled(cfg->delay[i]);
-        if (d->delay[i] >= GFDN_MAX_LINE)
-            d->delay[i] = GFDN_MAX_LINE - 1u;
-        d->tap[i] = (uint32_t)((float)d->delay[i] * tq) + 8u;
-        if (d->tap[i] >= 1150u)
-            d->tap[i] = 1150u;
-        rsum += rvb_damp_design(&d->damp[i], d->delay[i], time, cfg->r13, cfg->p37, cfg->p38, fe, fs);
-    }
-
-    const float x = modfx_pow(rsum * (1.0f / GFDN_NL), -0.25f);
-    rvb_fo_shelf(cfg->p38 * x, cfg->p38 / x, fs, &d->tone2.a, &d->tone2.b, &d->tone2.c);
-    const float g = modfx_pow(cfg->r13, 0.5f), c1 = 2.0f * g / (1.0f + g);
-    d->tone1 = (struct op){ c1, 0.0f, 1.0f - c1 };
-    d->kf = -2.0f / GFDN_NL * cfg->diff;
-
-    const float mix = wvfx_clamp(k[GK_MIX], 0.0f, 100.0f) * 0.01f;
-    const float level = wvfx_db(wvfx_clamp(k[GK_LEVEL], -24.0f, 12.0f));
-    float gw, gd;
-    modfx_mix(mix, &gw, &gd);
-    d->gw = gw * level;
-    d->gd = gd * level;
-
-    genesis_tail_design(&d->tail, k[GK_TAIL_MOD], k[GK_MOD_RATE], k[GK_MOD_DEPTH], k[GK_MOD_MIX], fs);
+    const uint32_t t = (uint32_t)((float)delay * 0.25f * c->tap) + 8u;
+    return t > 1150u ? 1150u : t;
 }
 
-static inline void gfdn_step(struct gfdn_state *s, const struct gfdn_cfg *cfg, float *x, int on, float fs)
+/* the lines in the pool b (avail frames): returns the frames used, 0 when they do not fit */
+static inline uint32_t gf_layout(struct gf *f, const struct gf_cfg *c, float *b, uint32_t avail)
 {
-    const struct gfdn_design *d = &s->d;
-    float xin[GFDN_N], e[GFDN_N], xd[GFDN_H], y[GFDN_NL][GFDN_H], l[GFDN_N], r[GFDN_N];
+    uint32_t used = 0;
+    const uint32_t swing = (uint32_t)(c->lamp + 1.0f);
+    for (int k = 0; k < GF_NL; k++) {
+        const uint32_t dl = rvb_scaled(c->delay[k]);
+        const uint32_t n = GF_LEN16(dl + swing + 32u), no = GF_LEN16(gf_tap_of(c, dl) + 24u);
+        if (used + n + no > avail)
+            return 0;
+        f->fdn[k] = (struct rline){ b + used, n, 0 };
+        used += n;
+        f->out[k] = (struct rline){ b + used, no, 0 };
+        used += no;
+    }
+    for (int j = 0; j < 4; j++) {
+        const uint32_t n = GF_LEN16(rvb_scaled(c->apd[j]) + 32u);
+        if (used + n > avail)
+            return 0;
+        f->diff[j] = (struct rline){ b + used, n, 0 };
+        used += n;
+    }
+    if (c->er)
+        for (int j = 0; j < 8; j++) {
+            const uint32_t n = GF_LEN16(rvb_scaled(c->er->apd[j & 3]) + 32u);
+            if (used + n > avail)
+                return 0;
+            f->erap[j] = (struct rline){ b + used, n, 0 };
+            used += n;
+        }
+    if (used + GF_NL * GF_MAX_NST > avail)
+        return 0;
+    f->aps = b + used;
+    used += GF_NL * GF_MAX_NST;
+    return used;
+}
 
-    rvb_front(&s->fr, &s->pd, &d->f, x, on, xin, e);
-    rvb_down(s->dn, 64, 2, rvb_dn2, xin, xd);
+static inline void gf_design(struct gf *f, const struct gf_cfg *c, const struct gf_knobs *k, float fs)
+{
+    struct gf_des *d = &f->d;
+    const float fe = 0.5f * fs, tq = 0.25f * c->tap;
+    float rsum = 0.0f;
+    const float r13 = wvfx_clamp(c->r13 * k->r13_mul, 0.04f, 1.5f);
+    for (int i = 0; i < GF_NL; i++) {
+        d->delay[i] = rvb_scaled(c->delay[i]);
+        d->tap[i] = gf_tap_of(c, d->delay[i]);
+        rsum += rvb_damp_design(&d->damp[i], d->delay[i], k->time, r13, c->p37, c->p38, fe, fs);
+    }
+    (void)tq;
+    const float x = modfx_pow(rsum * (1.0f / GF_NL), -0.25f);
+    rvb_fo_shelf(c->p38 * x, c->p38 / x, fs, &d->tone2.a, &d->tone2.b, &d->tone2.c);
+    const float g = modfx_pow(r13, 0.5f), c1 = 2.0f * g / (1.0f + g);
+    d->tone1 = (struct op){ 1.0f / c1, (c1 - 1.0f) / c1, 0.0f };
+    d->kf = -2.0f / GF_NL * wvfx_clamp(c->diff * k->diff_mul, 0.0f, 1.0f);
+    for (int j = 0; j < 4; j++)
+        d->apd[j] = rvb_scaled(c->apd[j]);
+    d->ap_mix = wvfx_clamp(c->ap_mix * k->diff_mul, 0.0f, 0.95f);
+    d->er_gain = 0.0f;
+    if (c->er) {
+        d->er_gain = c->er->gain;
+        const float sc = fs / 48000.0f;
+        for (int j = 0; j < 8; j++) {
+            d->erl[j] = (uint32_t)((float)(c->er->df + c->er->dl[j]) * sc);
+            d->err[j] = (uint32_t)((float)(c->er->df + c->er->dr[j]) * sc);
+        }
+        for (int j = 0; j < 4; j++)
+            d->erapd[j] = rvb_scaled(c->er->apd[j]) + 16u;
+    }
+    d->lfo_inc = 2.0f * c->lrate * MODFX_TWO_PI / fs;       /* per frame at the engine's rate */
+    d->width = k->width;
+}
 
-    if (cfg->in_diff > 0.001f) {
-        static const uint32_t dlen[4] = { 67u, 113u, 179u, 251u };
-        const float g = cfg->in_diff;
-        for (int j = 0; j < 4; j++) {
-            float del[GFDN_H];
-            rl_read(&s->diff[j], dlen[j], del, GFDN_H);
-            float wbuf[GFDN_H];
-            for (int i = 0; i < GFDN_H; i++) {
-                const float v = xd[i] + g * del[i];
-                wbuf[i] = v;
-                xd[i] = del[i] - g * v;
+/* a modulated line: (1 - fr) x[w - ip + i] + fr x[w - ip - 1 + i], pos = lfo x swing + D (>= 8) */
+static inline void gf_line_mod(const struct rline *l, const float *lfo, float swing, float dk, float *y)
+{
+    const float *b = l->buf;
+    const int32_t size = (int32_t)l->size;
+    for (int i = 0; i < GF_H; i++) {
+        float pos = lfo[i] * swing + dk;
+        if (!(pos >= 8.0f))
+            pos = 8.0f;
+        const int ip = (int)pos;
+        const float fr = pos - (float)ip;
+        int32_t r = (int32_t)l->w - ip - 1 + i;
+        if (r < 0)
+            r += size;
+        const int32_t r1 = r + 1 < size ? r + 1 : 0;
+        y[i] = (1.0f - fr) * b[r1] + fr * b[r];
+    }
+}
+
+/* four Schroeder all-passes (0.707) on x (H frames), then x = amt y + (1 - amt) x */
+static inline void gf_diffuse(struct rline *ap, const uint32_t *dl, float amt, float *x, int n)
+{
+    float cur[GF_N];
+    for (int i = 0; i < n; i++)
+        cur[i] = x[i];
+    for (int j = 0; j < 4; j++) {
+        float del[GF_N], wb[GF_N];
+        rl_read(&ap[j], dl[j], del, n);
+        for (int i = 0; i < n; i++) {
+            const float w = cur[i] - 0.707f * del[i];
+            wb[i] = w;
+            cur[i] = 0.707f * w + del[i];
+        }
+        rl_write(&ap[j], wb, n);
+    }
+    const float k = 1.0f - amt;
+    for (int i = 0; i < n; i++)
+        x[i] = amt * cur[i] + k * x[i];
+}
+
+/*
+ * 16 frames: x = the stereo input; wl / wr = the wet, at full rate, after the width. pd and fr are the shared
+ * predelay line and front (rvb.h); `on` = the input open.
+ */
+static inline void gf_step(struct gf *f, const struct gf_cfg *c, struct rline *pd, struct rvb_front *fr,
+                           const struct rvb_fdes *fd, const float *x, int on, float *wl, float *wr)
+{
+    const struct gf_des *d = &f->d;
+    float xin[GF_N], e[GF_N], xd[GF_H], y[GF_NL][GF_H], hl[GF_H], hr[GF_H], l[GF_N], r[GF_N], erl[GF_N], err[GF_N];
+    float lfo[4][GF_H];
+
+    /* the early reflections: 16 taps of the predelay line, read before the front writes it */
+    for (int i = 0; i < GF_N; i++)
+        erl[i] = err[i] = 0.0f;
+    if (c->er) {
+        for (int j = 0; j < 8; j++) {
+            float za[GF_N], zb[GF_N];
+            const float *pa = rl_span(pd, fd->pd + d->erl[j], za, GF_N), *pb = rl_span(pd, fd->pd + d->err[j], zb, GF_N);
+            const float ga = c->er->gl[j], gb = c->er->gr[j];
+            for (int i = 0; i < GF_N; i++) {
+                erl[i] += pa[i] * ga;
+                err[i] += pb[i] * gb;
             }
-            rl_write(&s->diff[j], wbuf, GFDN_H);
+        }
+        if (c->er->ap > 0.001f) {
+            gf_diffuse(f->erap, d->erapd, c->er->ap, erl, GF_N);
+            gf_diffuse(f->erap + 4, d->erapd, c->er->ap, err, GF_N);
         }
     }
 
-    for (int k = 0; k < GFDN_NL; k++)
-        rl_read(&s->fdn[k], d->delay[k], y[k], GFDN_H);
+    rvb_front(fr, pd, fd, x, on, xin, e);
+    rvb_down(f->dn, 64, 2, rvb_dn2, xin, xd);
+    if (d->ap_mix > 0.001f)
+        gf_diffuse(f->diff, d->apd, d->ap_mix, xd, GF_H);
 
-    if (cfg->nst > 0) {
-        for (int k = 0; k < GFDN_NL; k += 4) {
-            float *a = s->aps + k * GFDN_AP_LEN;
-            for (int i = 0; i < GFDN_H; i += 4)
-                rvb_disperse4x4(a, y[k] + i, a + GFDN_AP_LEN, y[k + 1] + i,
-                                a + 2 * GFDN_AP_LEN, y[k + 2] + i, a + 3 * GFDN_AP_LEN, y[k + 3] + i,
-                                cfg->nst, cfg->ap_g);
+    if (c->mod_step) {
+        f->ph = modfx_rotate(f->ph, d->lfo_inc, GF_H, lfo[0], lfo[1]);
+        for (int i = 0; i < GF_H; i++) {
+            lfo[2][i] = -lfo[0][i];
+            lfo[3][i] = -lfo[1][i];
         }
     }
-
-    for (int k = 0; k < GFDN_NL; k++) {
-        rvb_damp_run(&d->damp[k], s->sd[k], y[k], GFDN_H);
-        rl_write(&s->out[k], y[k], GFDN_H);
+    for (int k = 0; k < GF_NL; k++) {
+        if (c->mod_step && k % c->mod_step == 0)
+            gf_line_mod(&f->fdn[k], lfo[k & 3], c->lamp, (float)d->delay[k], y[k]);
+        else
+            rl_read(&f->fdn[k], d->delay[k], y[k], GF_H);
     }
 
-    float hl[GFDN_H], hr[GFDN_H];
-    for (int i = 0; i < GFDN_H; i++) {
+    if (c->nst) {
+        for (int k = 0; k < GF_NL; k += 4) {
+            float *a = f->aps + k * GF_MAX_NST;
+            for (int i = 0; i < GF_H; i += 4)
+                rvb_disperse4x4(a, y[k] + i, a + GF_MAX_NST, y[k + 1] + i, a + 2 * GF_MAX_NST, y[k + 2] + i,
+                                a + 3 * GF_MAX_NST, y[k + 3] + i, c->nst, c->ap_g);
+        }
+    }
+    for (int k = 0; k < GF_NL; k++) {
+        rvb_damp_run(&d->damp[k], f->sd[k], y[k], GF_H);
+        rl_write(&f->out[k], y[k], GF_H);
+    }
+
+    for (int i = 0; i < GF_H; i++) {
         float sm = 0.0f, lv = 0.0f;
-        for (int k = 0; k < GFDN_NL; k += 2) {
+        for (int k = 0; k < GF_NL; k += 2) {
             sm = (sm + y[k][i]) + y[k + 1][i];
             lv = (lv + y[k][i]) - y[k + 1][i];
         }
         xd[i] = xd[i] + d->kf * sm;
-        hl[i] = lv * (1.0f / GFDN_NL);
+        hl[i] = lv * (1.0f / GF_NL);
     }
-
-    for (int k = 0; k < GFDN_NL; k++) {
-        float q[GFDN_H];
-        for (int i = 0; i < GFDN_H; i++)
+    for (int k = 0; k < GF_NL; k++) {
+        float q[GF_H];
+        for (int i = 0; i < GF_H; i++)
             q[i] = xd[i] + y[k][i];
-        rl_write(&s->fdn[k], q, GFDN_H);
+        rl_write(&f->fdn[k], q, GF_H);
     }
 
-    for (int i = 0; i < GFDN_H; i++)
+    for (int i = 0; i < GF_H; i++)
         hr[i] = 0.0f;
-    for (int k = 0; k < GFDN_NL; k += 2) {
-        float za[GFDN_H], zb[GFDN_H];
-        const float *pa = rl_span(&s->out[k], d->tap[k], za, GFDN_H);
-        const float *pb = rl_span(&s->out[k + 1], d->tap[k + 1], zb, GFDN_H);
-        for (int i = 0; i < GFDN_H; i++)
+    for (int k = 0; k < GF_NL; k += 2) {
+        float za[GF_H], zb[GF_H];
+        const float *pa = rl_span(&f->out[k], d->tap[k], za, GF_H), *pb = rl_span(&f->out[k + 1], d->tap[k + 1], zb, GF_H);
+        for (int i = 0; i < GF_H; i++)
             hr[i] = (hr[i] + pa[i]) - pb[i];
     }
-    for (int i = 0; i < GFDN_H; i++)
-        hr[i] *= 1.0f / GFDN_NL;
+    for (int i = 0; i < GF_H; i++)
+        hr[i] *= 1.0f / GF_NL;
 
-    op_block(&d->tone1, &s->s_t1[0], hl, GFDN_H);
-    op_block(&d->tone1, &s->s_t1[1], hr, GFDN_H);
-    op_block(&d->tone2, &s->s_t2[0], hl, GFDN_H);
-    op_block(&d->tone2, &s->s_t2[1], hr, GFDN_H);
-    rvb_up(s->up[0], 2, rvb_up2, hl, l);
-    rvb_up(s->up[1], 2, rvb_up2, hr, r);
+    op_block(&d->tone1, &f->s_t1[0], hl, GF_H);
+    op_block(&d->tone1, &f->s_t1[1], hr, GF_H);
+    op_block(&d->tone2, &f->s_t2[0], hl, GF_H);
+    op_block(&d->tone2, &f->s_t2[1], hr, GF_H);
+    rvb_up(f->up[0], 2, rvb_up2, hl, l);
+    rvb_up(f->up[1], 2, rvb_up2, hr, r);
 
-    const float w = cfg->width, a = w < 0.0f ? -w : w, g = 1.0f / (1.0f + a), gs = w * g;
-    float wl[GFDN_N], wr[GFDN_N];
-    for (int i = 0; i < GFDN_N; i++) {
-        const float lv = l[i] + e[i], rv = r[i] + e[i];
-        const float mm = (lv + rv) * g, sd = (lv - rv) * gs;
-        wl[i] = mm + sd;
-        wr[i] = mm - sd;
-    }
-
-    genesis_tail_run(&s->tail, &d->tail, wl, wr, GFDN_N, fs);
-
-    for (int i = 0; i < GFDN_N; i++) {
-        x[2 * i] = wl[i];
-        x[2 * i + 1] = wr[i];
-    }
-}
-
-static inline int gfdn_changed(struct gfdn_state *s, const float *k)
-{
-    int c = !s->designed;
-    for (int i = 0; i < GK_NKNOBS; i++)
-        if (k[i] != s->knobs[i]) {
-            c = 1;
-            s->knobs[i] = k[i];
-        }
-    s->designed = 1;
-    return c;
-}
-
-static inline int gfdn_init(struct gfdn_state *s, void *buffer, const struct gfdn_cfg *cfg, const float *knobs)
-{
-    for (unsigned i = 0; i < sizeof *s / sizeof(float); i++)
-        ((float *)s)[i] = 0.0f;
-    float *b = buffer;
-    for (uint32_t i = 0; i < GFDN_BUF_FLOATS; i++)
-        b[i] = 0.0f;
-    s->pd = (struct rline){ b, GFDN_PD_LEN, 0 };
-    b += GFDN_PD_LEN;
-    for (int i = 0; i < GFDN_NL; i++, b += GFDN_FDN_LEN)
-        s->fdn[i] = (struct rline){ b, GFDN_FDN_LEN, 0 };
-    for (int i = 0; i < GFDN_NL; i++, b += GFDN_OUT_LEN)
-        s->out[i] = (struct rline){ b, GFDN_OUT_LEN, 0 };
-    s->aps = b;
-    b += GFDN_NL * GFDN_AP_LEN;
-    for (int i = 0; i < 4; i++, b += GFDN_DIFF_LEN)
-        s->diff[i] = (struct rline){ b, GFDN_DIFF_LEN, 0 };
-    genesis_tail_init(&s->tail, b);
-    s->idle = 1;
-    s->gt = 1.0f;
-    gfdn_changed(s, knobs);
-    gfdn_design(s, cfg, knobs, MODFX_FS);
-    return 0;
-}
-
-static inline void gfdn_process(struct gfdn_state *s, const struct gfdn_cfg *cfg, const struct wvfx_io *io)
-{
-    if (gfdn_changed(s, io->knobs))
-        gfdn_design(s, cfg, io->knobs, MODFX_FS);
-    const int n = io->frames, on = io->enabled != 0;
-    const struct gfdn_design *d = &s->d;
-    const float gw = d->gw, gd = d->gd;
-
-    if (!on && !d->spill) {
-        if (!s->idle) {
-            s->idle = 1;
-            s->quiet = 0;
-            s->fr = (struct rvb_front){ 0 };
-            float *b = s->pd.buf;
-            for (uint32_t i = 0; i < GFDN_BUF_FLOATS; i++)
-                b[i] = 0.0f;
-            for (int i = 0; i < GFDN_NL; i++)
-                s->sd[i][0] = s->sd[i][1] = 0.0f;
-            for (int i = 0; i < 2; i++) {
-                s->s_t1[i] = s->s_t2[i] = 0.0f;
-                s->tail.fb[i] = 0.0f;
-                for (int j = 0; j < 4; j++)
-                    s->tail.ap[i][j] = 0.0f;
-            }
-            s->gw = s->gd = 0.0f;
-            s->gt = 1.0f;
-        }
-        return;
-    }
-
-    if (on) {
-        s->idle = 0;
-        s->quiet = 0;
-    } else if (s->idle) {
-        return;
-    }
-
-    float wet[2 * GFDN_N];
-    for (int off = 0; off < n; off += GFDN_N) {
-        float *x = io->io + 2 * off;
-        for (int i = 0; i < 2 * GFDN_N; i++)
-            wet[i] = x[i];
-        gfdn_step(s, cfg, wet, on, MODFX_FS);
-        const float tw = on ? gw : 0.0f, td = on ? gd : 0.0f, tt = on ? 0.0f : 1.0f;
-        const float dw = (tw - s->gw) * (1.0f / GFDN_N);
-        const float dd = (td - s->gd) * (1.0f / GFDN_N);
-        const float dt = (tt - s->gt) * (1.0f / GFDN_N);
-        float cgw = s->gw, cgd = s->gd, cgt = s->gt;
-        for (int i = 0; i < GFDN_N; i++) {
-            cgw += dw; cgd += dd; cgt += dt;
-            const float gd_tot = cgd + cgt;
-            x[2 * i] = gd_tot * x[2 * i] + cgw * wet[2 * i];
-            x[2 * i + 1] = gd_tot * x[2 * i + 1] + cgw * wet[2 * i + 1];
-        }
-        s->gw = tw; s->gd = td; s->gt = tt;
-    }
-
-    if (!on) {
-        float pk = 0.0f;
-        for (int i = 0; i < 2 * GFDN_N; i++) {
-            const float a = wet[i] < 0.0f ? -wet[i] : wet[i];
-            if (a > pk)
-                pk = a;
-        }
-        s->quiet = pk < 1e-6f ? s->quiet + n : 0;
-        if (s->quiet >= 13230) {
-            s->idle = 1;
-            s->quiet = 0;
-        }
+    const float w = d->width, ge = d->er_gain;
+    for (int i = 0; i < GF_N; i++) {
+        const float lv = l[i] + erl[i] * ge, rv = r[i] + err[i] * ge;
+        const float m = 0.5f * (lv + rv), s = 0.5f * (lv - rv) * w;
+        wl[i] = m + s;
+        wr[i] = m - s;
     }
 }

@@ -284,6 +284,22 @@ Not run on the pedal yet. Installing them writes waveod's library in the flash (
 5. The cost: GLOBAL › DIAGNOSTICS, "DSP: block ... us", 01A alone and with each added (Mid Plate, Rack Spring are
    the heaviest).
 
+## Genesis Reverb on the pedal
+
+Not run on the pedal yet (docs/genesis.md). Install `out/fx/genesis_reverb.elf` from Studio › Effects; RVB lists
+Genesis Reverb (0.40 MB of the buffer pool, one ELF of 36 KB).
+
+1. Each Type at its defaults, Mix 30 %: Spring drips on picked notes with a first echo about 33 ms behind; Steel is
+   dense and bright, with no flutter; Cathedral starts sparse (62 ms before the first reflections) and builds;
+   Luna blooms slowly. Their levels should be the same to within a dB or two.
+2. TIME 3 s: about 3 s of tail by ear on all four. DAMPING 0 / 100 %: bright / dark tails. PREDELAY 200 ms: a clear gap.
+3. Changing the TYPE while a chord rings: the old tail goes (about 1.5 ms), a short silence of the wet (55 ms)
+   and the new type; no click, no old tail coming back. Do it with the bypass on too.
+4. Switch it off while it rings: with TRAILS On the tail rings out; Off, it stops after a short fade.
+5. TAIL MOD, each mode, and changing the mode while the tail rings: no click; MOD MIX 0 % is the plain tail.
+6. The cost: GLOBAL › DIAGNOSTICS, "DSP: block ... us", each Type alone and after 01A. Expected near the Plate
+   (Steel) and the Spring (Spring); Cathedral and Luna lower.
+
 ## NAM captures on the pedal
 
 Not run on the pedal yet. Writing a capture replaces a Clone slot, and the original's 10 hold the user's own

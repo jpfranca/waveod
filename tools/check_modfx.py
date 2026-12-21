@@ -45,6 +45,8 @@ DELAY = lambda typ, time=400.0, fb=30.0, mix=30.0, mr=0.5, md=0.0, sync=0: [typ,
 REVERB = lambda typ, tm=3.2, q=0, pd=0.0, mix=30.0, spill=1: [typ, tm, pd, mix, 0.0, 3950.0, 70.0, q, spill]
 PLATE = lambda typ, tm=1.5, q=0, pd=0.0, mix=30.0, spill=1: [typ, tm, pd, mix, 0.0, 5200.0, 20.0, q, spill]
 SPRING = lambda typ, tm=2.0, pd=0.0, mix=30.0, lc=400.0, spill=1: [typ, tm, pd, mix, 0.0, 3000.0, lc, spill]
+GENESIS = lambda typ, tm=2.5, pd=10.0, mix=30.0, damp=50.0, diff=50.0, wid=100.0, mod=0, rate=1.0, depth=40.0, spill=1: \
+    [typ, tm, pd, mix, 0.0, 12000.0, 60.0, damp, diff, wid, mod, rate, depth, 100.0, spill]
 BLOCKS = {
     'chorus': [('Digital Stereo', CHORUS(1)), ('Analog Stereo', CHORUS(3)), ('Compact', CHORUS(4, hicut=6000.0)),
                ('Octet', CHORUS(8)), ('Space 3', CHORUS(11)), ('Analog Octet', CHORUS(13)),
@@ -78,6 +80,10 @@ BLOCKS = {
     'spring': [('Short Spring', SPRING(0)), ('Long Spring (3 springs)', SPRING(2)), ('Valve Tank (tone circuit)', SPRING(4, lc=128.0)),
                ('Rack Spring (6 pairs)', SPRING(5, tm=2.5, lc=350.0)), ('Classic Tank (3 pairs)', SPRING(7, lc=33.0)),
                ('Wide Spring predelay 80', SPRING(8, pd=80.0))],
+    'genesis_reverb': [('Spring', GENESIS(0)), ('Steel Time 3 s', GENESIS(1, tm=3.0)), ('Cathedral predelay 120', GENESIS(2, pd=120.0)),
+                       ('Luna Time 8 s, Damping 80', GENESIS(3, tm=8.0, damp=80.0)), ('Spring, Vibrato', GENESIS(0, mod=1)),
+                       ('Cathedral, Chorus, Width 150', GENESIS(2, mod=2, wid=150.0)), ('Steel, Phaser', GENESIS(1, mod=3, depth=80.0)),
+                       ('Luna, Tremolo, no Trails', GENESIS(3, mod=4, spill=0))],
 }
 failures = 0
 

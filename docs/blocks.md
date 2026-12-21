@@ -260,6 +260,12 @@ Spring: 10 types, mono at a quarter of the rate, an input drive, four-line sprin
 Schroeder all-pass each, a tone filter per type. The type tables `blocks/plate_types.h`, `blocks/spring_types.h`
 and the filters `blocks/modfx/rvb_fir.h` are generated. See docs/plate.md.
 
+## Genesis Reverb (RVB › Genesis Reverb)
+
+A module: four reverbs on the Plate and Spring engines, picked by Type (Spring, Steel, Cathedral, Luna), with
+Damping, Diffusion and Width and a modulation of the tail (Vibrato, Chorus, Phaser, Tremolo). The type changes
+without a click: the old tail fades, the lines are cleared a chunk a block, the new ones attach. See docs/genesis.md.
+
 ## Synth (FX › Synth)
 
 A module: the guitar as a monophonic synthesizer.

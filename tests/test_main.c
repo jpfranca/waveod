@@ -65,6 +65,7 @@ int main(int argc, char **argv)
     test_delay();
     test_reverb();
     test_plate();
+    test_genesis();
     test_nam();
     test_spectrum();
     test_synth();

@@ -61,6 +61,7 @@ void test_modfx(void);
 void test_delay(void);
 void test_reverb(void);
 void test_plate(void);
+void test_genesis(void);
 void test_nam(void);
 void test_spectrum(void);
 void test_synth(void);

@@ -4,6 +4,15 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
 
 ## Unreleased
 
+- Genesis Reverb (RVB › Genesis Reverb), one module with four reverbs picked by TYPE: Spring (two dispersive
+  springs, a first echo 33 ms after the input), Steel (a steel plate), Cathedral (long lines, early reflections, a
+  dark stone decay) and Luna (an ambient cloud that blooms). It replaces the four Genesis modules of the first
+  version, which were never released, and fixes what they got wrong: TRAILS now lets the tail ring when the block is
+  bypassed, PREDELAY moves the sound, the highs of Cathedral and Luna decay faster than the mids (they decayed
+  slower), and TIME is the decay at 1 kHz on all four. New knobs: DAMPING (how fast the highs die), DIFFUSION and
+  WIDTH. TAIL MOD (Vibrato, Chorus, Phaser, Tremolo on the tail) now starts Off, changes mode without a click and
+  reads the delay with a cubic. Changing the type fades the old tail and clears its lines in the background. See
+  docs/genesis.md.
 - waveod Studio browses [TONE3000](https://www.tone3000.com): on the NAM and IRs screens, Browse TONE3000 opens
   its catalog in a window of the Studio, showing only what the slot takes (NAM A2 captures, which run on the
   pedal's NAM engine, or IRs). Sign in there once, pick a tone, and the Studio lists its models with the creator,
