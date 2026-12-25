@@ -118,7 +118,9 @@ it, and **C** and **D** are cut in two, like the footswitches on the pedal: the 
 **BANK +**, the bottom halves **C** and **D**. Between the chain and the cards, the pairs' line says what `A + B`,
 `B + C` and `C + D` do. The preset's number and name are only in the top bar.
 
-On `Chain` the chain is for looking only: tapping it does nothing. The cards work as in the table above.
+On `Chain` the chain is for looking only: tapping it does nothing. The cards work as in the table above. Each one says
+at the bottom what holding its footswitch does; on the half cards (**BANK −**, **BANK +**, **C** and
+**D**) it is the second of their two lines, and a long name ends in `...`. While **C** or **D** plays its second function, that line starts with **F2**.
 
 ## The Scenes home screen
 
@@ -176,6 +178,9 @@ only: tapping it does nothing.
 
 `Chain + bank` is the same with the **C** and **D** keys cut in two, like the footswitches on the pedal: the top
 halves are **BANK −** and **BANK +** (tap them to step on that footswitch), the bottom halves scenes 3 and 4.
+
+In this view a key with a second function or a long press of its own says so on the card,
+and while it plays its second function the card shows that one, marked **F2**.
 
 The controls are those of the table above, without the blocks' row.
 
