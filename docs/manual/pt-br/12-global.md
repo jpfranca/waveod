@@ -17,7 +17,7 @@ Os ajustes do grupo selecionado ficam nos [cartões dos knobs](01-getting-around
 baixo, três de cada vez, um em cada um dos **knobs 1, 2, 3**. A linha abaixo do título diz o que apertar o
 **knob MENU** faz ali:
 
-- `Display · 1 of 2 · push MENU for more`: o grupo tem mais de três ajustes; aperte o **knob MENU** para ver os
+- `Display · 1 of 3 · push MENU for more`: o grupo tem mais de três ajustes; aperte o **knob MENU** para ver os
   próximos três.
 - `Output EQ · push MENU to open`: o grupo abre uma tela própria (a calibração do pedal, o EQ geral, as ações de todos
   os presets, o teste de latência, `About`).
@@ -64,7 +64,9 @@ Página 2: `MIDI`, `Presets`, `Controls`, `Display`, `Latency`, `About`.
 
 #### Volumes
 
-O nível de cada jack num lugar só: `Input`, `FX return` e `Aux in` na linha de cima, `Out L`, `Out R` e `FX send`
+![Os volumes, como vêm de fábrica](../images/12_volumes.png)
+
+O nível de cada jack num lugar só (também `Volumes` na [tela do menu](01-getting-around.md#a-tela-do-menu)): `Input`, `FX return` e `Aux in` na linha de cima, `Out L`, `Out R` e `FX send`
 embaixo. `Input` é o `Input level` acima (de −20 a +20 dB) e `Aux in` é o `Aux in level` (de 0 a 100): as mesmas
 configurações, mudadas de qualquer um dos dois lugares. O `FX return` e as saídas têm um volume próprio, de 0 a 100:
 100 é o jack como ele vem (de fábrica), 50 é −12 dB, 0 é silêncio. A linha sob o título diz `Normal I/O` (os jacks do
@@ -182,6 +184,7 @@ todos os presets, que funcionam sempre que o preset não tem uma ação própria
 | `Touch mark` | `On` mostra uma marca onde o dedo toca, para testar a tela sensível ao toque. `Off` como vem de fábrica. |
 | `Scenes screen` | Como é a tela inicial do modo Cenas: `Cards` (como vem de fábrica), `Chain` (um pequeno mapa da cadeia acima das quatro cenas, cada bloco aceso enquanto está ligado) ou `Chain + bank` (o mesmo, com **BANK −** e **BANK +** sobre as cenas 3 e 4). Veja [As visualizações da cadeia](02-playing-live.md#as-visualizações-da-cadeia). |
 | `Stomp screen` | Como é a tela inicial do modo Stomp: `Cards` (como vem de fábrica), `Cards + badges` (o mesmo, sob os blocos da cadeia numa linha) ou `Chain` (a cadeia desenhada como na tela da cadeia, com a linha dos pares, acima de **A**, **B** e **C** / **D** com **BANK −** e **BANK +** sobre eles). Veja [As visualizações da tela Stomp](02-playing-live.md#as-visualizações-da-tela-stomp). |
+| `Start-up animation` | `On` (como vem de fábrica) mostra a animação do logo quando o pedal é ligado, cerca de 3 segundos; qualquer controle a pula. `Off` mostra a tela inicial na hora, com os footswitches e os outros controles funcionando desde o primeiro instante. O som já sai desde o começo nos dois casos. Vale a partir da próxima vez que o pedal for ligado. |
 
 ### `Latency`
 
@@ -323,6 +326,8 @@ A pedaleira guarda o EQ quando você sai da tela; se isso falhar, ela diz `Could
 
 ### Perfis e saídas
 
+![Os perfis do EQ geral](../images/12_eq_profiles.png)
+
 O EQ tem dez perfis, cada um um EQ inteiro com nome (`EQ 1` a `EQ 10` de fábrica): um para o PA, um para fones,
 um para uma sala. O chip no canto superior esquerdo do gráfico diz qual está tocando (`1 · EQ 1`), e as saídas
 quando não são `L + R`. Toque nele, aperte **SAVE**, ou gire o **knob MENU** depois de `Level` até ele (fica com
@@ -344,7 +349,8 @@ As funções de footswitch e MIDI `EQ profile 1` a `EQ profile 10`, `EQ profile 
 ![O teste de latência, depois de um teste com um cabo](../images/12_latency.png)
 
 A latência é o pequeno tempo que o som leva para atravessar a pedaleira, da entrada até a saída. Esta tela,
-`Latency test`, mede esse tempo. Abra-a em Settings › `Latency`, apertando o **knob MENU**.
+`Latency test`, mede esse tempo. Abra-a em Settings › `Latency`, apertando o **knob MENU**, ou em
+[`Utilities`](01-getting-around.md#utilities), no menu.
 
 Escolha um teste na linha de cima:
 

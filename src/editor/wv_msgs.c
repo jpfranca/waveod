@@ -45,7 +45,7 @@
  *   0x1F00000F library commit {u32 total}                        -> {i32 error}; checked, read again, the edited
  *                                                                     preset's effects found again, the chain
  *                                                                     rebuilt (its edits kept)
- *   0x1F000010 clones  {}                                        -> 20 x 40 bytes (10 before the 20 slots of
+ *   0x1F000010 clones  {}                                        -> 33 x 40 bytes (10 or 20 on earlier firmware;
  *                                                                     fw/ir_store.h IR_CLONE_SLOTS: the count is the
  *                                                                     length), one per Clone slot: {u8 kind
  *                                                                     (enum wv_clone), u8 named (stored with a
@@ -138,6 +138,7 @@
 #include "fw/ir_fs.h"
 #include "fw/library.h"
 #include "nam/capture.h"
+#include "blocks/clone/clone_long.h"
 #include "fw/flash_map.h"
 #include "fw/wv_library.h"
 #include "fw/wv_preset.h"
@@ -161,7 +162,7 @@
 #define WAVEOD_VERSION "dev"
 #endif
 
-#define PROTOCOL 26                     /* 2: describe, 3: the global control table, 4: latency, 5: library,
+#define PROTOCOL 29                     /* 2: describe, 3: the global control table, 4: latency, 5: library,
                                                6: Clone slots, 7: MEUS RITMOS, 8: the chain screen (wv_rig_msgs.c),
                                                9: the GLOBAL screen's settings (wv_settings_msgs.c), 10: the scene
                                                menu's edits (wv_rig_msgs.c), 11: an effect's cost on the CPU
@@ -184,10 +185,12 @@
                                                97, 99..101, and 44's targets), the ADSR's Pick mode and the EQ
                                                profile functions (the Studio offers those to 25 on), 26: the
                                                firmware update the application writes itself (0x1F000030..33,
-                                               wv_fw_msgs.c) */
+                                               wv_fw_msgs.c), 27: the long IR 2 Clone captures (WV_CLONE_LONG),
+                                               28: block links that flip their block (CB_TOGGLE), 29: what each
+                                               block does to the level (0x1F00002E, wv_levels_msgs.c) */
 
 /* what a Clone slot holds (0x1F000010) */
-enum wv_clone { WV_CLONE_EMPTY, WV_CLONE_ORIGINAL, WV_CLONE_NAM, WV_CLONE_NAM_48K, WV_CLONE_NAM_BROKEN };
+enum wv_clone { WV_CLONE_EMPTY, WV_CLONE_ORIGINAL, WV_CLONE_NAM, WV_CLONE_NAM_48K, WV_CLONE_NAM_BROKEN, WV_CLONE_LONG };
 #define CLONE_ENTRY 40
 
 static uint8_t out[16 + WV_CHUNK] SDRAM_BSS;
@@ -584,7 +587,7 @@ static void clones(const struct msg *m)
         if (!p) {
             e[0] = WV_CLONE_EMPTY;
         } else if (!nam_capture_is(p, IRFS_CLONE_DATA)) {
-            e[0] = WV_CLONE_ORIGINAL;
+            e[0] = clone_long_is(p, IRFS_CLONE_DATA) ? WV_CLONE_LONG : WV_CLONE_ORIGINAL;
         } else {
             e[0] = crc32(0, p + NAM_CAPTURE_HEADER, A2_NUM_WEIGHTS * 4) != h->crc ? WV_CLONE_NAM_BROKEN :
                    nam_capture_resampled(h) ? WV_CLONE_NAM_48K : WV_CLONE_NAM;
@@ -826,10 +829,13 @@ void msg_waveod(const struct msg *m){
     case CMD_WV_SETTINGS:
     case CMD_WV_SETTINGS_PUT: msg_waveod_settings(m); break;
     case CMD_WV_EQ_PROFILES: msg_waveod_eq_profiles(m); break;
+    case CMD_WV_LEVELS: msg_waveod_levels(m); break;
     case CMD_WV_FW_BEGIN:
     case CMD_WV_FW_DATA:
     case CMD_WV_FW_COMMIT:
     case CMD_WV_FW_STATUS: msg_waveod_fw(m); break;
+    case CMD_WV_CAPTURE_TEST: msg_waveod_capture(m); break;
+    case CMD_WV_CAPTURE_REC: msg_waveod_capture_rec(m); break;
     case CMD_WV_BENCH_ELF:
     case CMD_WV_BENCH:
     case CMD_WV_PROFILE: msg_waveod_bench(m); break;

@@ -38,6 +38,7 @@
  * 4 named values (options).
  */
 #include "editor/server.h"
+#include "engine/blocks.h"
 #include "fw/bytes.h"
 #include "fw/catalog.h"
 #include "model/param_format.h"
@@ -50,7 +51,8 @@
 enum item_kind { KIND_LIBRARY, KIND_BUILTIN, KIND_MODULE, KIND_MISSING };     /* 4 was the old routing modules */
 
 enum edit_op {
-    EDIT_PARAM,         /* slot a, parameter b (library order) = v */
+    EDIT_PARAM,         /* slot a, parameter b (library order) = v; result = 1: changed in every scene, the scene
+                           parameters being full (protocol 28; 0 before) */
     EDIT_ON,            /* slot a on (b != 0) / off */
     EDIT_PLACE,         /* cell a gets item c of menu b; result = its slot */
     EDIT_MOVE,          /* slot a to cell b (a block there swaps) */
@@ -147,7 +149,7 @@ static int kind_of(const struct catalog_item *item, int index)
 static const char *type_of(int menu, const struct catalog_item *item)
 {
     if (menu == MENU_CLONE)
-        return item->block ? "NAM" : "Capturas";
+        return block_is_nam(item->block) ? "NAM" : "Capturas";
     if (menu == MENU_IR)
         return "Usu\xC3\xA1rio";
     if (catalog_is_special(menu))
@@ -351,8 +353,7 @@ static void edit(const struct msg *m)
     switch (op) {
     case EDIT_PARAM:
         if (a >= 0 && a < PRESET_SLOTS && rig_slot_used(r, a) && b >= 0 && b < rig_param_count(r, a)) {
-            rig_param_set(r, a, b, v);
-            res = 0;
+            res = rig_param_set(r, a, b, v);
         }
         break;
     case EDIT_ON:
@@ -434,7 +435,7 @@ static void edit(const struct msg *m)
     b32(op);
     b32((uint32_t)res);
     b32(r->gen);
-    if (op == EDIT_PARAM && res == 0)
+    if (op == EDIT_PARAM && res >= 0)
         param(r, a, b);
     reply(m->cmd, buf, at);
 }

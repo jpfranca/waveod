@@ -1,4 +1,5 @@
 #include "ui/ui.h"
+#include "app/capture_job.h"
 #include "model/modulation.h"
 #include "platform/display.h"
 #include "platform/sdram.h"
@@ -67,6 +68,9 @@ static const struct screen *const screens[SCR_COUNT] = {
     [SCR_MODS] = &screen_mods,
     [SCR_BANK] = &screen_bank,
     [SCR_VOLUMES] = &screen_volumes,
+    [SCR_UTILS] = &screen_utils,
+    [SCR_CAPTURE] = &screen_capture,
+    [SCR_LEVELS] = &screen_levels,
 };
 
 /* ---------------------------------------------------------------- display driver */
@@ -494,6 +498,7 @@ void ui_name_scene(int n)
     ctx.name_key = -1;
     ctx.name_fav_slot = ctx.name_fav = -1;
     ctx.name_eq = -1;
+    ctx.name_clone = -1;
     ui_go(SCR_NAME);
 }
 
@@ -504,6 +509,17 @@ void ui_name_key(int key, int alt)
     ctx.name_alt = alt;
     ctx.name_fav_slot = ctx.name_fav = -1;
     ctx.name_eq = -1;
+    ctx.name_clone = -1;
+    ui_go(SCR_NAME);
+}
+
+void ui_name_clone(int slot)
+{
+    ctx.name_scene = -1;
+    ctx.name_key = -1;
+    ctx.name_fav_slot = ctx.name_fav = -1;
+    ctx.name_eq = -1;
+    ctx.name_clone = slot;
     ui_go(SCR_NAME);
 }
 
@@ -513,6 +529,7 @@ void ui_name_eq(int profile)
     ctx.name_key = -1;
     ctx.name_fav_slot = ctx.name_fav = -1;
     ctx.name_eq = profile;
+    ctx.name_clone = -1;
     ui_go(SCR_NAME);
 }
 
@@ -522,6 +539,7 @@ void ui_name_turbo(int choice)
     ctx.name_key = -1;
     ctx.name_fav_slot = ctx.name_fav = -1;
     ctx.name_eq = -1;
+    ctx.name_clone = -1;
     ctx.name_turbo = choice;
     ui_go(SCR_NAME);
 }
@@ -533,6 +551,7 @@ void ui_name_favorite(int slot, int fav)
     ctx.name_fav_slot = slot;
     ctx.name_fav = fav;
     ctx.name_eq = -1;
+    ctx.name_clone = -1;
     ui_go(SCR_NAME);
 }
 
@@ -792,6 +811,12 @@ const char *ui_key_name(int key)
     return key >= 0 && key < CK_COUNT ? names[key] : "?";
 }
 
+/* a capture booked from the editor: its screen, which shows it as it goes */
+static void capture_started(void)
+{
+    ui_go(SCR_CAPTURE);
+}
+
 void ui_init(struct rig *rig, struct settings *settings, struct globals *globals)
 {
     lv_init();
@@ -809,6 +834,7 @@ void ui_init(struct rig *rig, struct settings *settings, struct globals *globals
     ctx.name_key = -1;
     ctx.name_fav_slot = ctx.name_fav = -1;
     ctx.name_eq = -1;
+    ctx.name_clone = -1;
     ctx.controls_key = -1;
     ctx.mods_mod = -1;
     ctx.mods_link = -1;
@@ -836,7 +862,9 @@ void ui_init(struct rig *rig, struct settings *settings, struct globals *globals
     show(settings->scene_mode ? SCR_SCENE : globals->fs_group == FS_STOMP ? SCR_STOMP : SCR_PRESET);
     idle.at = time_ms();
     idle.master = input_pot(POT_MASTER);
-    boot_start();
+    capture_job_on_start(capture_started);
+    if (!settings->boot_anim_off)                   /* else the home screen at once, the controls with it */
+        boot_start();
 }
 
 /* Every screen built again (its texts and colours set once at creation follow the language and the theme), the one
@@ -975,7 +1003,7 @@ void ui_input(const struct input_event *ev)
         ui_back();
 }
 
-void ui_update(int phase, int percent)
+SDRAM_FUNC void ui_update(int phase, int percent)          /* main loop: SDRAM (the ITCM is the audio path's) */
 {
     static int on;
     if (phase < 0) {
@@ -996,7 +1024,7 @@ void ui_update(int phase, int percent)
     update_screen_show(phase, percent);
 }
 
-void ui_tick(void)
+SDRAM_FUNC void ui_tick(void)                               /* main loop: SDRAM (the ITCM is the audio path's) */
 {
     uint32_t now = time_ms();
     if (boot_done()) {
@@ -1011,6 +1039,12 @@ void ui_tick(void)
         ui_changed();
         ui_wake();                              /* a dark screen (SCREEN TIMEOUT) would hide why the sound went dry */
         alert_show(ALERT_NOTE, T(MSG_UI_OVERLOAD_HEAD), T(MSG_UI_OVERLOAD_BODY));
+    }
+    static uint32_t runaway_at;
+    if (engine_runaway() && (!runaway_at || time_ms() - runaway_at > 2000)) {   /* a block of the preset ran away: from its
+                                                   start again, as it is being played (unsaved edits too) */
+        runaway_at = time_ms();
+        rig_rebuild(ctx.rig);
     }
     if (ctx.rig->loads != loads_seen) {        /* a preset loaded elsewhere (the editor): as ui_load_preset */
         loads_seen = ctx.rig->loads;

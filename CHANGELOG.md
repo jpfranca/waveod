@@ -9,7 +9,7 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   on the Presets home screen) or `Chain` (the chain drawn as on the chain screen, with each effect's name, what the
   pairs **A + B**, **B + C**, **C + D** do, then **A**, **B** and **C** / **D** cut in two under **BANK −** /
   **BANK +**). On `Chain` the chain only shows. Stored after the other settings (older records read as `Cards`);
-  setting 47 for waveod Studio, which shows it in Global › Display. See
+  setting 120 for waveod Studio, which shows it in Global › Display. See
   [The Stomp screen's views](docs/manual/02-playing-live.md#the-stomp-screens-views).
 
 - Scenes home, `Chain` and `Chain + bank` views: the chain map's **IN** end is as narrow as it should be (it came
@@ -22,6 +22,55 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   preset's own with On in this preset, every preset's with Same as every preset. Stored at the end of the control
   table (one byte per key), so earlier firmware reads the rest as before. See
   [The second function](docs/manual/07-controls.md#the-second-function).
+
+## v0.6.0
+
+Captures made on the pedal itself, 33 Clone slots and Clone captures at a quarter of the processor time; `Levels`,
+a screen that shows what every block does to the volume; firmware updates in seconds; a volume for every jack, ten
+output EQ profiles and the Pro EQ block; the `Toggle` action, a name and a colour for a footswitch's second
+function, the `PRESET` meter and a tuner that reads a bass; and fixes for the start-up pop, the power-up preset,
+scenes, preset changes with trails and a MIDI cable loop.
+
+- Captures on the pedal: connect an amp, a preamp or a drive pedal to the FX loop, and the pedal copies its sound into
+  a Clone slot by itself, in about five minutes, with no PC. `Listen to` then switches between the device and its
+  copy, with your guitar, to compare them. Menu › `Utilities` › `Capture`. See
+  [Capture](docs/manual/13-capture.md).
+- 33 Clone slots instead of 20, for NAM and Clone captures. The ones you have stay where they are. An older waveod or
+  the original firmware does not show the new ones; they are still there when you come back.
+- Clone captures (not NAM) take about a quarter of the processor time they took, on an engine of waveod's own: 5 %
+  instead of 23 % for one of the original's captures, measured on the pedal. They are no longer the original's sound
+  bit for bit; the difference is about 80 dB under the sound.
+- The menu has two new cards: `Volumes`, the level of every jack, and `Utilities`, where the looper, the drum machine
+  and the latency test now are, with the capture. The footswitches and buttons that open them are the same.
+
+- `Levels`, a new screen that shows what every block does to the volume, all of them at once: one bar per block,
+  up when it adds level and down when it takes level away, with the amount in dB. Play for a moment and the block
+  that makes a preset too loud or too quiet stands out; knob 1 is then that block's level and knob 3 the preset's
+  volume, without leaving the screen. Opened by the `Levels` pill of the chain screen. The looper is 0.19 s
+  shorter to make room for it. waveod Studio shows the same bars under its chain, with the block's level knob and
+  the preset's volume beside them: `Levels`, in the preset bar. See [Levels](docs/manual/04-chain.md#levels).
+
+- `Toggle`, a new switch under a block's `Turn it on and off`. On a footswitch, a pair, a long press or an external
+  footswitch, each press then flips that block, whatever the key's other actions do: two blocks on `Toggle`, one on
+  and one off, swap at each press. On a MIDI control change, each value from 64 up flips the block and
+  lower ones do nothing, so a controller that always sends 127 switches it at every press instead of every other one
+  (#23). waveod Studio has it too, with a pedal on this waveod. Earlier versions play such an action as `Reversed`. See
+  [Blocks](docs/manual/07-controls.md#blocks).
+
+- No more pop from the pedal's own start-up as the screen lights. Switched on, the input converters take about a
+  second and a half to settle, with jumps as large as full scale, and that went through the preset to the outputs
+  (heard on the phones). Now inputs and outputs stay silent until the converters are at rest, 1.2 to 3 s
+  after the sound starts (about 2 s on the pedal measured), and then fade in over 0.3 s. The pop at the very
+  moment the pedal is switched on, with the screen still dark, is the pedal's analog section powering up: the
+  original firmware has it too, and no firmware can remove it.
+
+- waveod Studio's NAM screen also takes Clone capture files (`.tone`, `.clo`): the filter, saturation, filter model
+  the Clone block plays. They are stored for a Clone that keeps the whole second filter, up to 1920 taps (43 ms),
+  where the original Clone keeps 1024: a capture that includes a cabinet keeps its cabinet's tail. A capture that
+  fits the original's room sounds the same on both. A capture made on another unit has its levels brought to the
+  pedal's, so `Gain` 50 should drive it about as that unit did (an assumption about the two units' inputs, not
+  measured yet). The slot reads "Clone capture, long IR"; on the original firmware it plays as an ordinary Clone
+  capture. See [docs/clone_import.md](docs/clone_import.md).
 
 - A `PRESET` meter shows how loud the preset is, apart from MASTER. The top bar's strip now has three level meters
   as wide as each other: `IN`, `PRESET` and `OUT`. `PRESET` is the preset's average level (RMS over 300 ms), with
@@ -54,6 +103,28 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   is now remembered once it has played for 3 seconds, however it was chosen (on the pedal, over MIDI or from
   waveod Studio). Changing a global setting after a save could also send the next power-up back to the preset the
   pedal had started on.
+- Fixed: in a preset with many scene knobs, a knob could change in all four scenes. A preset has room for 32, and a
+  Cab block alone can take 12 of them, most with the same value in every scene. When they are full, a knob turned in a
+  scene now takes the place of one that is the same in the four, without changing the sound. If there is none, waveod
+  Studio also says that the knob changes in every scene; before, only the pedal's screen did.
+- Fixed: in waveod Studio, the mouse wheel moved a reverb's `Time` a whole second per notch (#38). Knobs that go from
+  very small to very large values (the times and filters of waveod's own effects) now move in proportion to where they
+  are, with the wheel and dragged: about 0.1 s per notch at 3 s. Shift still moves one step at a time.
+- Fixed: in waveod Studio, a scene knob's `=` and `C` buttons hid most of its name. The name now has its line to
+  itself, and the scenes are easier to read: each tick around the dial carries its scene's name (`C1`, `C2`...; the
+  scene that plays is where the pointer is), and pointing at `C`, now at the foot of the dial, shows the four values.
+  In place of `=`, pointing at the knob's card offers `Same in every scene`.
+- Fixed: a preset with the `Supero 2 OD` amp could go silent and leave the whole pedal silent, whatever preset came next,
+  until it was switched off and on (#35). It happened when a preset was loaded with the amp's `Tone 1` at 46: the original's
+  own arithmetic makes the amp unstable there, and its sound grew without end. At a few other Tones
+  (`Supero 2 CL` too) the amp lost its sound after some time of playing. `Calif Bass` had the same fault at
+  a few rare settings, after some seconds, and some Bog and Calif amps after half an hour. All now stay stable, and sound as before at every other setting. And should any
+  effect ever run away like that, the pedal now silences it and starts the preset again by itself.
+- Fixed: changing presets while a delay or reverb rang on (`Trails`) could show `Too much for the processor` and turn
+  off every block of the new preset, even with both presets well within the processor (two at 60 % could do it).
+  A tail that does not fit beside the new preset is now only cut, and the new preset plays on (issue #35).
+- Changing between heavy presets no longer clicks because both play at once: the pedal measures the new preset before it
+  plays and first fades out what does not fit beside it, the old amp or, if need be, its delay and reverb tail too.
 - Fixed: the actions for every preset could fail to be stored when the table was full (48 MIDI actions and six
   card names of 8 characters).
 - Fixed: an `Only while held` action on a scene footswitch did nothing in Scenes mode. Stepping on the footswitch
@@ -104,6 +175,12 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   (-40 dB) plays its shape, whatever the note does after (an "auto whammy" that always lands in the same place);
   footswitch and MIDI triggers still play it too. In waveod Studio too. Older builds read an ADSR in Pick mode as
   While held, so the Studio does not offer Pick to them.
+- waveod Studio: the pedal's presets as a list beside the chain, bank by bank, so another preset is one click away
+  while you edit. The button at the left of the preset bar shows and hides it (hidden at first). A click loads the
+  preset, asking first about unsaved edits, and the list follows the pedal when a footswitch changes the preset.
+- waveod Studio: a knob's value can be typed. Double-click the value, type the number (`2.5k` for thousands, with a
+  comma or a point) and press Enter; out of range, it goes to the nearest end, and Escape leaves it as it was.
+  A double click on the dial itself still resets it.
 - waveod Studio imports the original firmware's presets: **Import…** also takes the `.prst` files the original
   editor exports. Before anything is written it lists each block of the preset and what plays there on this pedal:
   the same effect, the menu's first effect with its default values when the pedal has no such effect, or nothing;
@@ -115,6 +192,10 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
   open its screen (Tuner, and `Input and output` for the volumes; a push still shows its next settings); on
   `Volumes` the MENU knob also stops on what MASTER turns (push it, or turn knob 1, to change it); on the output EQ
   it stops on the profile chip after Level (push it for the profiles).
+- The start-up animation can be turned off: `Settings` › `Display` › `Start-up animation` (the group's third page; in
+  waveod Studio, `Settings` › `Display`). On `Off` the pedal starts on the home screen at once, with the
+  footswitches and the other controls working from the first moment, about 3 seconds sooner. The sound was there
+  from the start already and still is. It takes effect the next time the pedal is switched on.
 
 ## v0.5.0
 
