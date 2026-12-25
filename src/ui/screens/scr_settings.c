@@ -140,7 +140,7 @@ static const char *title(int row, char *buf, unsigned size)
 }
 
 /* the groups: name, icon, settings on the dock (-1 ends), what MENU opens (-1 = the next settings) */
-#define CARD_ROWS 7
+#define CARD_ROWS 8
 static const struct card_def {
     uint16_t name;                          /* enum i18n_msg */
     const lv_image_dsc_t *icon;
