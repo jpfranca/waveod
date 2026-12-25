@@ -123,7 +123,9 @@ footswitches. **A** e **B** ficam abaixo dela, e **C** e **D** são cortados em 
 pedaleira: as metades de cima são **BANK −** e **BANK +**, as de baixo **C** e **D**. Entre a cadeia e os cartões, a linha dos
 pares diz o que `A + B`, `B + C` e `C + D` fazem. O número e o nome do preset ficam só na barra superior.
 
-Em `Chain` a cadeia é só para ver: tocar nela não faz nada. Os cartões funcionam como na tabela acima.
+Em `Chain` a cadeia é só para ver: tocar nela não faz nada. Os cartões funcionam como na tabela acima. Cada um deles
+diz embaixo o que segurar o footswitch faz; nos cartões de meia altura (**BANK −**, **BANK +**, **C**
+e **D**) é a segunda das duas linhas, e um nome comprido termina em `...`. Enquanto **C** ou **D** está na segunda função, essa linha começa com **F2**.
 
 ## A tela inicial do modo Cenas
 
@@ -182,6 +184,9 @@ footswitches continuam funcionando). O mapa é só para ver: tocar nele não faz
 `Chain + bank` é igual, mas com as teclas **C** e **D** cortadas em duas, como os footswitches na pedaleira: as
 metades de cima são **BANK −** e **BANK +** (tocar nelas é o mesmo que pisar nesse footswitch), as de baixo são as
 cenas 3 e 4.
+
+Nesta visualização, uma tecla com segunda função ou com uma ação própria no segurar diz isso no cartão
+e enquanto está na segunda função o cartão mostra essa função, marcada com **F2**.
 
 Os controles são os da tabela acima, sem a linha de blocos.
 

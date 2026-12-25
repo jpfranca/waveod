@@ -10,7 +10,8 @@
  *   CHAIN  the chain as the CHAIN tab's grid on top (its rows, the split and merge diamonds, each row's ends, every
  *          block as its tag over its effect's name, lit in its colour while on); A and B below it, C and D cut in
  *          two like the pedal's footswitches: BANK - and BANK + in their top halves; between the grid and the keys
- *          what the pairs do. The grid only shows.
+ *          what the pairs do. The grid only shows. Every key says what holding it does (C, D, BANK - / + in two
+ *          lines).
  *
  * Controls: footswitches (ui/footswitch.c), MENU press or EFX = chain tab, CTRL = the
  * footswitches and pedals (scr_control_map.c), knobs 1-3 = quick knobs (same as the home screen).
@@ -167,9 +168,9 @@ static void create_chain(void)
     for (int i = 0; i < 2; i++)
         card(i, FS_CARD, FS_SUB | FS_FOOT, FS_COL_X(i), keys_y, FS_COL_W, key_h);
     for (int i = 2; i < 4; i++)
-        card(i, FS_HALF, 0, FS_COL_X(i), keys_y + half_h + FS_ROW_GAP, FS_COL_W, half_h);
+        card(i, FS_HALF, FS_FOOT, FS_COL_X(i), keys_y + half_h + FS_ROW_GAP, FS_COL_W, half_h);
     for (int i = 4; i < STOMP_COUNT; i++)
-        card(i, FS_BANK, 0, FS_COL_X(i - 2), keys_y, FS_COL_W, half_h);
+        card(i, FS_BANK, FS_FOOT, FS_COL_X(i - 2), keys_y, FS_COL_W, half_h);
 }
 
 /* ---------------------------------------------------------------- the screen */
