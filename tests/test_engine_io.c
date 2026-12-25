@@ -525,7 +525,7 @@ static void test_stomp_view(void)
     CHECK(t.stomp_view == 0, "a record without the byte read as view %d", t.stomp_view);
     record_len = 28;
     settings_load(&t, 0);
-    CHECK(t.stomp_view == 0 && t.master_hold == 51, "a record of upstream's read as view %d", t.stomp_view);
+    CHECK(t.stomp_view == 0 && t.master_hold == 51, "a record of 28 bytes read as view %d", t.stomp_view);
 
     /* anything out of range: the cards */
     record_len = 30;
