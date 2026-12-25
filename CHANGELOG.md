@@ -4,6 +4,12 @@ waveod's versions (semantic versioning, see [docs/releasing.md](docs/releasing.m
 
 ## Unreleased
 
+- Scenes home, `Chain + bank` view: a footswitch with a second function shows it (**F2**, its name and colour) while
+  it plays it, and the card says what holding the footswitch does.
+
+- Stomp home, `Chain` view: **BANK −**, **BANK +**, **C** and **D** now say what holding the footswitch does too, on a
+  second line of the card (on **C** and **D** the name moves beside the letter, in smaller type when it needs to).
+
 - The Stomp home screen can show the signal chain. Settings › `Display` › `Stomp screen` picks one of three views:
   `Cards` (as before, the factory setting), `Cards + badges` (the chain's blocks on one line under the top bar, as
   on the Presets home screen) or `Chain` (the chain drawn as on the chain screen, with each effect's name, what the

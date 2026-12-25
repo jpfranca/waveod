@@ -4,6 +4,12 @@ As versões do waveod (versionamento semântico). A versão em inglês, CHANGELO
 
 ## Unreleased
 
+- Tela inicial do modo Cenas, visualização `Chain + bank`: um footswitch com segunda função a mostra (**F2**, o
+  nome e a cor dela) enquanto está nela, e o cartão diz o que segurar o footswitch faz.
+
+- Tela inicial do modo Stomp, visualização `Chain`: **BANK −**, **BANK +**, **C** e **D** agora também mostram o que
+  segurar o footswitch faz, numa segunda linha do cartão (em **C** e **D** o nome fica ao lado da letra, em fonte menor quando preciso).
+
 - A tela inicial do modo Stomp pode mostrar a cadeia de sinal. Settings › `Display` › `Stomp screen` escolhe uma de
   três visualizações: `Cards` (como antes, o ajuste de fábrica), `Cards + badges` (os blocos da cadeia numa linha
   abaixo da barra superior, como na tela inicial do modo Presets) ou `Chain` (a cadeia desenhada como na tela da
