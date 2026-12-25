@@ -53,6 +53,8 @@ export type MsgKey =
   | 'py.file_backup'
   | 'py.file_firmware'
   | 'py.file_nam'
+  | 'py.file_nam_any'
+  | 'py.file_clone'
   | 'py.file_module'
   | 'py.file_bench_any'
   | 'py.file_bench_elf'
@@ -110,6 +112,7 @@ export type MsgKey =
   | 'py.clone_original'
   | 'py.clone_nam'
   | 'py.clone_nam48'
+  | 'py.clone_long'
   | 'py.clone_broken'
   | 'py.lock_none'
   | 'py.lock_locked'
@@ -143,6 +146,7 @@ export type MsgKey =
   | 'py.bad_info'
   | 'py.flash_status_short'
   | 'py.clocks_short'
+  | 'py.levels_short'
   | 'py.meters_short'
   | 'py.lock_test_short'
   | 'py.get_failed'
@@ -229,6 +233,9 @@ export type MsgKey =
   | 'py.clonefit_missing'
   | 'py.clonefit_failed'
   | 'py.clonefit_no_capture'
+  | 'py.clonecap_arch'
+  | 'py.clonecap_not'
+  | 'py.clonecap_ir1'
   | 'py.midi_cut'
   | 'py.midi_varlen'
   | 'py.midi_not_mid'
@@ -292,6 +299,8 @@ export type MsgKey =
   | 'py.area_wvpresets_note'
   | 'py.area_clone'
   | 'py.area_clone_note'
+  | 'py.area_clone_ext'
+  | 'py.area_clone_ext_note'
   | 'py.area_factory'
   | 'py.area_factory_note'
   | 'py.area_effects'
@@ -438,6 +447,7 @@ export type MsgKey =
   | 'ctl.with_group'
   | 'ctl.block_on'
   | 'ctl.block_off'
+  | 'ctl.block_flip'
   | 'ctl.block_n'
   | 'ctl.param_unknown'
   | 'ctl.midi_pc'
@@ -632,6 +642,9 @@ export type MsgKey =
   | 'ctl.t_hold'
   | 'ctl.dest_blocks'
   | 'ctl.act_toggle'
+  | 'ctl.act_flip'
+  | 'ctl.flip_sub'
+  | 'ctl.flip_cc'
   | 'ctl.act_param'
   | 'ctl.act_move'
   | 'ctl.act_group'
@@ -749,12 +762,15 @@ export type MsgKey =
   | 'nam.crc'
   | 'nam.hint_empty'
   | 'nam.hint_original'
+  | 'nam.hint_long'
   | 'nam.hint_broken'
   | 'nam.hint_nam'
   | 'nam.write_capture'
   | 'nam.replace_capture'
   | 'nam.confirm_title'
   | 'nam.network'
+  | 'nam.filters'
+  | 'nam.filters_taps'
   | 'nam.weights'
   | 'nam.loudness_none'
   | 'nam.name_label'
@@ -762,6 +778,8 @@ export type MsgKey =
   | 'nam.engine_nam'
   | 'nam.engine_clone'
   | 'nam.convert_hint'
+  | 'nam.capture_hint'
+  | 'nam.capture_levels'
   | 'nam.di_editor'
   | 'nam.di_waveod'
   | 'nam.rate_aria'
@@ -1039,6 +1057,7 @@ export type MsgKey =
   | 'store.scene_reverted'
   | 'store.scene_not_saved'
   | 'store.scene_param_full'
+  | 'store.scene_full'
   | 'store.scene_fill_block'
   | 'store.scene_fill_param'
   | 'store.saved'
@@ -1268,6 +1287,24 @@ export type MsgKey =
   | 'preset.duplicate_title'
   | 'preset.copy_to'
   | 'preset.export'
+  | 'levels.title'
+  | 'levels.pill_title'
+  | 'levels.adds'
+  | 'levels.takes'
+  | 'levels.total'
+  | 'levels.held'
+  | 'levels.no_signal'
+  | 'levels.play'
+  | 'levels.before'
+  | 'levels.preset_vol'
+  | 'levels.outputs'
+  | 'levels.left'
+  | 'levels.right'
+  | 'levels.no_knob'
+  | 'levels.out_note'
+  | 'levels.reads'
+  | 'levels.none'
+  | 'levels.chart_aria'
   | 'preset.compare'
   | 'preset.compare_title'
   | 'cmp.kicker'
@@ -1698,6 +1735,7 @@ export type MsgKey =
   | 'global.scene_cards'
   | 'global.scene_chain'
   | 'global.scene_chain_bank'
+  | 'global.boot_anim'
   | 'global.stomp_view'
   | 'global.stomp_badges'
   | 'global.pedal_language'
@@ -1990,6 +2028,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.file_backup": "waveod backup",
     "py.file_firmware": "Pedal firmware",
     "py.file_nam": "NAM capture",
+    "py.file_nam_any": "NAM or Clone capture",
+    "py.file_clone": "Clone capture",
     "py.file_module": "waveod effect module",
     "py.file_bench_any": "Module or block source",
     "py.file_bench_elf": "Module",
@@ -2047,6 +2087,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clone_original": "original Clone capture",
     "py.clone_nam": "NAM at 44.1 kHz",
     "py.clone_nam48": "NAM at 48 kHz (resampled)",
+    "py.clone_long": "Clone capture, long IR",
     "py.clone_broken": "NAM with an error (CRC)",
     "py.lock_none": "unlocked",
     "py.lock_locked": "locked",
@@ -2080,6 +2121,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.bad_info": "unexpected answer to the information request",
     "py.flash_status_short": "short answer to the flash status request (protocol 13?)",
     "py.clocks_short": "short answer to the clocks request (protocol 20?)",
+    "py.levels_short": "short answer to the levels request (protocol 29?)",
     "py.meters_short": "short answer to the meters request (protocol 21?)",
     "py.lock_test_short": "short answer to the lock test",
     "py.get_failed": "the pedal did not return preset {n}",
@@ -2166,6 +2208,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clonefit_missing": "the converter was not found (in the source tree: run  python tools/wvbuild.py clonefit)",
     "py.clonefit_failed": "the conversion failed: {error}",
     "py.clonefit_no_capture": "the conversion did not produce a Clone capture",
+    "py.clonecap_arch": "Clone capture (filter, saturation, filter)",
+    "py.clonecap_not": "{file} is not a Clone capture",
+    "py.clonecap_ir1": "{file}: its first filter has {n} taps, more than the 256 the Clone keeps",
     "py.midi_cut": "MIDI file cut short",
     "py.midi_varlen": "invalid variable-length number",
     "py.midi_not_mid": "not a MIDI file (.mid)",
@@ -2228,7 +2273,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.area_wvpresets": "waveod presets",
     "py.area_wvpresets_note": "waveod's presets, drum patterns and controls",
     "py.area_clone": "Clone captures",
-    "py.area_clone_note": "the 20 Clone slots (original captures or NAM)",
+    "py.area_clone_note": "Clone slots 1-24 (original captures or NAM)",
+    "py.area_clone_ext": "Clone captures 25-33",
+    "py.area_clone_ext_note": "Clone slots 25-33, past the factory IRs (their names in waveod's preset area)",
     "py.area_factory": "Factory presets (section 3)",
     "py.area_factory_note": "the 120 presets of the firmware file",
     "py.area_effects": "Effect library (section 1)",
@@ -2375,6 +2422,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.with_group": "with the group",
     "ctl.block_on": "on / off",
     "ctl.block_off": "off / on",
+    "ctl.block_flip": "toggle",
     "ctl.block_n": "block {n}",
     "ctl.param_unknown": "parameter ?",
     "ctl.midi_pc": "MIDI PC {n} · ch {ch}",
@@ -2569,6 +2617,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.t_hold": "Hold {k}",
     "ctl.dest_blocks": "Blocks",
     "ctl.act_toggle": "Turn it on and off",
+    "ctl.act_flip": "Toggle",
+    "ctl.flip_sub": "Each press flips just this block",
+    "ctl.flip_cc": "Flips at each value from 64 up, ignores lower ones",
     "ctl.act_param": "Change a knob",
     "ctl.act_move": "On when it moves",
     "ctl.act_group": "On with this side",
@@ -2684,14 +2735,17 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.runs_44": "44.1 kHz",
     "nam.loudness": "Loudness",
     "nam.crc": "Weights CRC",
-    "nam.hint_empty": "Nothing stored here: a .nam capture with the A2-Lite network runs on waveod's NAM engine; any .nam (A1, A2, LSTM, of any size) can be converted for the original Clone.",
+    "nam.hint_empty": "Nothing stored here: a .nam capture with the A2-Lite network runs on waveod's NAM engine; any .nam (A1, A2, LSTM, of any size) can be converted for the original Clone; a Clone capture file (.tone, .clo) runs in the Clone block.",
     "nam.hint_original": "A capture of the original Clone (from the original editor or converted by the Studio): it runs in the Clone block. Writing another capture here replaces it, and the pedal has no way to undo that.",
+    "nam.hint_long": "A Clone capture imported from a file: it runs in the Clone block with its whole second filter (up to 1920 taps, where the original Clone keeps 1024). Writing another capture here replaces it, and the pedal has no way to undo that.",
     "nam.hint_broken": "The stored weights do not match the CRC: the slot does not play. Write the capture again.",
     "nam.hint_nam": "Runs on waveod's NAM engine. Captures trained at 48 kHz run at 48 kHz with resampling, or at 44.1 kHz if written that way (lighter, a little brighter).",
-    "nam.write_capture": "Write a .nam capture…",
-    "nam.replace_capture": "Replace with a .nam capture…",
+    "nam.write_capture": "Write a capture…",
+    "nam.replace_capture": "Replace with a capture…",
     "nam.confirm_title": "Write to Clone slot {n}?",
     "nam.network": "Network",
+    "nam.filters": "Filters",
+    "nam.filters_taps": "{a} + {b} taps",
     "nam.weights": "A2-Lite · {n} weights",
     "nam.loudness_none": "not given (-18 dB)",
     "nam.name_label": "Name on the pedal (up to 16 letters)",
@@ -2699,6 +2753,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.engine_nam": "NAM engine (the network)",
     "nam.engine_clone": "Original Clone (converted)",
     "nam.convert_hint": "Converted here on the PC to the original Clone's model (filter, saturation, filter), as the original editor does, but from any network: {arch}. An approximation, much lighter than the NAM engine. Takes from 10 s to a minute and a half. Reference signal: {di}.",
+    "nam.capture_hint": "A Clone capture (filter, saturation, filter), stored as it is for the Clone block, which plays its second filter up to 1920 taps. The slot keeps {kept} of its {ir2}.",
+    "nam.capture_levels": "Made on another unit: its levels are brought to the pedal's, so Gain 50 drives the saturation as that unit did (assuming both inputs reach full scale at the same voltage).",
     "nam.di_editor": "the original editor's (installed on this PC)",
     "nam.di_waveod": "waveod's",
     "nam.rate_aria": "Rate",
@@ -2976,6 +3032,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "store.scene_reverted": "Scene {n} back to how it is saved",
     "store.scene_not_saved": "The preset has not been saved yet: there is no stored scene",
     "store.scene_param_full": "Could not: there are already 32 scene parameters, or this one cannot have a value per scene",
+    "store.scene_full": "32 knobs already have a value per scene, so this one changes in all four",
     "store.scene_fill_block": "The block as in scene {n}, in every scene",
     "store.scene_fill_param": "Scene {n}'s value in every scene",
     "store.saved": "Preset saved to {label}",
@@ -3205,6 +3262,24 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "preset.duplicate_title": "A copy in the next empty place",
     "preset.copy_to": "Copy to…",
     "preset.export": "Export…",
+    "levels.title": "Levels",
+    "levels.pill_title": "What each block does to the volume, to see which one to turn",
+    "levels.adds": "Adds",
+    "levels.takes": "Takes away",
+    "levels.total": "In {in} · Preset {out} dB",
+    "levels.held": "Held",
+    "levels.no_signal": "No signal",
+    "levels.play": "Play: the levels show while the guitar sounds",
+    "levels.before": "Before {name}: more drive than volume",
+    "levels.preset_vol": "Preset vol",
+    "levels.outputs": "Output",
+    "levels.left": "Left",
+    "levels.right": "Right",
+    "levels.no_knob": "This block has no level knob",
+    "levels.out_note": "The outputs: the preset's volume sets their level",
+    "levels.reads": "{in} dB in, {out} dB out",
+    "levels.none": "Nothing reaches it",
+    "levels.chart_aria": "What each step of the chain does to the level",
     "preset.compare": "Compare…",
     "preset.compare_title": "Compare this preset with another, or with the edits playing now",
     "cmp.kicker": "Compare presets",
@@ -3635,6 +3710,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Cards",
     "global.scene_chain": "Chain",
     "global.scene_chain_bank": "Chain + bank",
+    "global.boot_anim": "Start-up animation",
     "global.stomp_view": "Stomp screen",
     "global.stomp_badges": "Cards + badges",
     "global.pedal_language": "Pedal language",
@@ -3926,6 +4002,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.file_backup": "Backup do waveod",
     "py.file_firmware": "Firmware do pedal",
     "py.file_nam": "Captura NAM",
+    "py.file_nam_any": "Captura NAM ou do Clone",
+    "py.file_clone": "Captura do Clone",
     "py.file_module": "Módulo de efeito do waveod",
     "py.file_bench_any": "Módulo ou fonte de um bloco",
     "py.file_bench_elf": "Módulo",
@@ -3983,6 +4061,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clone_original": "captura do Clone original",
     "py.clone_nam": "NAM a 44,1 kHz",
     "py.clone_nam48": "NAM a 48 kHz (reamostrado)",
+    "py.clone_long": "captura do Clone, IR longo",
     "py.clone_broken": "NAM com erro (CRC)",
     "py.lock_none": "sem trava",
     "py.lock_locked": "travada",
@@ -4016,6 +4095,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.bad_info": "resposta inesperada ao pedido de informações",
     "py.flash_status_short": "resposta curta ao pedido do estado da flash (protocolo 13?)",
     "py.clocks_short": "resposta curta ao pedido dos clocks (protocolo 20?)",
+    "py.levels_short": "resposta curta ao pedido dos níveis (protocolo 29?)",
     "py.meters_short": "resposta curta ao pedido dos medidores (protocolo 21?)",
     "py.lock_test_short": "resposta curta ao teste da trava",
     "py.get_failed": "o pedal não devolveu o preset {n}",
@@ -4102,6 +4182,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clonefit_missing": "o conversor não foi encontrado (no código-fonte: rode  python tools/wvbuild.py clonefit)",
     "py.clonefit_failed": "a conversão não deu certo: {error}",
     "py.clonefit_no_capture": "a conversão não gerou uma captura do Clone",
+    "py.clonecap_arch": "captura do Clone (filtro, saturação, filtro)",
+    "py.clonecap_not": "{file} não é uma captura do Clone",
+    "py.clonecap_ir1": "{file}: o primeiro filtro tem {n} pontos, mais que os 256 que o Clone guarda",
     "py.midi_cut": "arquivo MIDI cortado",
     "py.midi_varlen": "número de tamanho variável inválido",
     "py.midi_not_mid": "não é um arquivo MIDI (.mid)",
@@ -4164,7 +4247,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.area_wvpresets": "Presets do waveod",
     "py.area_wvpresets_note": "presets, ritmos e controles do waveod",
     "py.area_clone": "Capturas Clone",
-    "py.area_clone_note": "os 20 slots do Clone (capturas originais ou NAM)",
+    "py.area_clone_note": "slots 1-24 do Clone (capturas originais ou NAM)",
+    "py.area_clone_ext": "Capturas Clone 25-33",
+    "py.area_clone_ext_note": "slots 25-33 do Clone, depois dos IRs de fábrica (os nomes ficam na área de presets do waveod)",
     "py.area_factory": "Presets de fábrica (seção 3)",
     "py.area_factory_note": "os 120 presets do arquivo de firmware",
     "py.area_effects": "Biblioteca de efeitos (seção 1)",
@@ -4311,6 +4396,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.with_group": "com o grupo",
     "ctl.block_on": "liga / desliga",
     "ctl.block_off": "desliga / liga",
+    "ctl.block_flip": "alterna",
     "ctl.block_n": "bloco {n}",
     "ctl.param_unknown": "parâmetro ?",
     "ctl.midi_pc": "MIDI PC {n} · canal {ch}",
@@ -4505,6 +4591,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.t_hold": "Segurar {k}",
     "ctl.dest_blocks": "Blocos",
     "ctl.act_toggle": "Ligar e desligar",
+    "ctl.act_flip": "Alternar",
+    "ctl.flip_sub": "Cada pisada inverte só este bloco",
+    "ctl.flip_cc": "Inverte a cada valor de 64 para cima, ignora os menores",
     "ctl.act_param": "Mudar um knob",
     "ctl.act_move": "Liga ao mover",
     "ctl.act_group": "Liga com este lado",
@@ -4620,14 +4709,17 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.runs_44": "44,1 kHz",
     "nam.loudness": "Loudness",
     "nam.crc": "CRC dos pesos",
-    "nam.hint_empty": "Nada guardado aqui: uma captura .nam com a rede A2-Lite roda no motor NAM do waveod; qualquer .nam (A1, A2, LSTM, de qualquer tamanho) pode ser convertida para o Clone original.",
+    "nam.hint_empty": "Nada guardado aqui: uma captura .nam com a rede A2-Lite roda no motor NAM do waveod; qualquer .nam (A1, A2, LSTM, de qualquer tamanho) pode ser convertida para o Clone original; um arquivo de captura do Clone (.tone, .clo) roda no bloco Clone.",
     "nam.hint_original": "Uma captura do Clone original (do editor original ou convertida pelo Studio): roda no bloco Clone. Gravar outra captura aqui a substitui, e o pedal não tem como desfazer.",
+    "nam.hint_long": "Uma captura do Clone importada de um arquivo: roda no bloco Clone com o segundo filtro inteiro (até 1920 pontos, onde o Clone original guarda 1024). Gravar outra captura aqui a substitui, e o pedal não tem como desfazer.",
     "nam.hint_broken": "Os pesos guardados não conferem com o CRC: o slot não toca. Grave a captura de novo.",
     "nam.hint_nam": "Roda no motor NAM do waveod. Capturas treinadas a 48 kHz rodam a 48 kHz com reamostragem, ou a 44,1 kHz se gravadas assim (mais leves, um pouco mais brilhantes).",
-    "nam.write_capture": "Gravar captura .nam…",
-    "nam.replace_capture": "Substituir por uma captura .nam…",
+    "nam.write_capture": "Gravar captura…",
+    "nam.replace_capture": "Substituir por uma captura…",
     "nam.confirm_title": "Gravar no slot {n} do Clone?",
     "nam.network": "Rede",
+    "nam.filters": "Filtros",
+    "nam.filters_taps": "{a} + {b} pontos",
     "nam.weights": "A2-Lite · {n} pesos",
     "nam.loudness_none": "não informado (-18 dB)",
     "nam.name_label": "Nome no pedal (até 16 letras)",
@@ -4635,6 +4727,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.engine_nam": "Motor NAM (a rede)",
     "nam.engine_clone": "Clone original (convertida)",
     "nam.convert_hint": "Convertida aqui no PC para o modelo do Clone original (filtro, saturação, filtro), como o editor original faz, mas de qualquer rede: {arch}. Uma aproximação, bem mais leve que o motor NAM. Leva de 10 s a um minuto e meio. Sinal de referência: {di}.",
+    "nam.capture_hint": "Uma captura do Clone (filtro, saturação, filtro), gravada como está para o bloco Clone, que toca o segundo filtro até 1920 pontos. O slot guarda {kept} dos {ir2}.",
+    "nam.capture_levels": "Feita em outro aparelho: os níveis são trazidos para os do pedal, e o Gain em 50 leva a saturação como naquele aparelho (supondo que as duas entradas cheguem ao fundo de escala na mesma tensão).",
     "nam.di_editor": "o do editor original (instalado neste PC)",
     "nam.di_waveod": "o do waveod",
     "nam.rate_aria": "Taxa",
@@ -4912,6 +5006,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "store.scene_reverted": "Cena {n} como está salva",
     "store.scene_not_saved": "O preset ainda não foi salvo: não há cena guardada",
     "store.scene_param_full": "Não deu: já são 32 parâmetros de cena, ou este não pode ter um valor por cena",
+    "store.scene_full": "Já são 32 knobs com valor por cena, então este muda nas quatro",
     "store.scene_fill_block": "Bloco como na cena {n}, em todas as cenas",
     "store.scene_fill_param": "Valor da cena {n} em todas as cenas",
     "store.saved": "Preset salvo em {label}",
@@ -5141,6 +5236,24 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "preset.duplicate_title": "Uma cópia no próximo lugar vazio",
     "preset.copy_to": "Copiar para…",
     "preset.export": "Exportar…",
+    "levels.title": "Níveis",
+    "levels.pill_title": "O que cada bloco faz com o volume, para ver em qual mexer",
+    "levels.adds": "Soma",
+    "levels.takes": "Tira",
+    "levels.total": "Entrada {in} · Preset {out} dB",
+    "levels.held": "Retido",
+    "levels.no_signal": "Sem sinal",
+    "levels.play": "Toque: os níveis aparecem enquanto a guitarra soa",
+    "levels.before": "Antes de {name}: mais drive do que volume",
+    "levels.preset_vol": "Vol. do preset",
+    "levels.outputs": "Saída",
+    "levels.left": "Esquerda",
+    "levels.right": "Direita",
+    "levels.no_knob": "Este bloco não tem knob de nível",
+    "levels.out_note": "As saídas: o volume do preset define o nível delas",
+    "levels.reads": "{in} dB na entrada, {out} dB na saída",
+    "levels.none": "Nada chega até ele",
+    "levels.chart_aria": "O que cada etapa da cadeia faz com o nível",
     "preset.compare": "Comparar…",
     "preset.compare_title": "Comparar este preset com outro, ou com a edição que está tocando",
     "cmp.kicker": "Comparar presets",
@@ -5571,6 +5684,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Cartões",
     "global.scene_chain": "Cadeia",
     "global.scene_chain_bank": "Cadeia + banco",
+    "global.boot_anim": "Animação inicial",
     "global.stomp_view": "Tela stomp",
     "global.stomp_badges": "Cartões + badges",
     "global.pedal_language": "Idioma do pedal",
@@ -5862,6 +5976,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.file_backup": "Copia de seguridad de waveod",
     "py.file_firmware": "Firmware del pedal",
     "py.file_nam": "Captura NAM",
+    "py.file_nam_any": "Captura NAM o de Clone",
+    "py.file_clone": "Captura de Clone",
     "py.file_module": "Módulo de efecto de waveod",
     "py.file_bench_any": "Módulo o fuente de un bloque",
     "py.file_bench_elf": "Módulo",
@@ -5919,6 +6035,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clone_original": "captura original del Clone",
     "py.clone_nam": "NAM a 44,1 kHz",
     "py.clone_nam48": "NAM a 48 kHz (remuestreado)",
+    "py.clone_long": "captura de Clone, IR largo",
     "py.clone_broken": "NAM con un error (CRC)",
     "py.lock_none": "sin bloqueo",
     "py.lock_locked": "bloqueado",
@@ -5952,6 +6069,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.bad_info": "respuesta inesperada a la solicitud de información",
     "py.flash_status_short": "respuesta corta a la solicitud del estado de la flash (¿protocolo 13?)",
     "py.clocks_short": "respuesta corta a la solicitud de los relojes (¿protocolo 20?)",
+    "py.levels_short": "respuesta corta a la petición de los niveles (¿protocolo 29?)",
     "py.meters_short": "respuesta corta a la petición de los medidores (¿protocolo 21?)",
     "py.lock_test_short": "respuesta corta a la prueba del bloqueo",
     "py.get_failed": "el pedal no devolvió el preset {n}",
@@ -6038,6 +6156,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clonefit_missing": "no se encontró el conversor (en el código fuente: ejecuta  python tools/wvbuild.py clonefit)",
     "py.clonefit_failed": "la conversión falló: {error}",
     "py.clonefit_no_capture": "la conversión no produjo una captura del Clone",
+    "py.clonecap_arch": "captura de Clone (filtro, saturación, filtro)",
+    "py.clonecap_not": "{file} no es una captura de Clone",
+    "py.clonecap_ir1": "{file}: su primer filtro tiene {n} puntos, más que los 256 que guarda el Clone",
     "py.midi_cut": "archivo MIDI cortado",
     "py.midi_varlen": "número de longitud variable no válido",
     "py.midi_not_mid": "no es un archivo MIDI (.mid)",
@@ -6100,7 +6221,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.area_wvpresets": "Presets de waveod",
     "py.area_wvpresets_note": "los presets, patrones de batería y controles de waveod",
     "py.area_clone": "Capturas Clone",
-    "py.area_clone_note": "los 20 slots del Clone (capturas originales o NAM)",
+    "py.area_clone_note": "slots 1-24 del Clone (capturas originales o NAM)",
+    "py.area_clone_ext": "Capturas Clone 25-33",
+    "py.area_clone_ext_note": "slots 25-33 del Clone, tras los IR de fábrica (los nombres van en el área de presets de waveod)",
     "py.area_factory": "Presets de fábrica (sección 3)",
     "py.area_factory_note": "los 120 presets del archivo de firmware",
     "py.area_effects": "Biblioteca de efectos (sección 1)",
@@ -6247,6 +6370,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.with_group": "con el grupo",
     "ctl.block_on": "enciende / apaga",
     "ctl.block_off": "apaga / enciende",
+    "ctl.block_flip": "alterna",
     "ctl.block_n": "bloque {n}",
     "ctl.param_unknown": "parámetro ?",
     "ctl.midi_pc": "MIDI PC {n} · canal {ch}",
@@ -6441,6 +6565,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.t_hold": "Mantener {k}",
     "ctl.dest_blocks": "Bloques",
     "ctl.act_toggle": "Encender y apagar",
+    "ctl.act_flip": "Alternar",
+    "ctl.flip_sub": "Cada pisada invierte solo este bloque",
+    "ctl.flip_cc": "Se invierte con cada valor desde 64, ignora los menores",
     "ctl.act_param": "Cambiar un mando",
     "ctl.act_move": "Se enciende al mover",
     "ctl.act_group": "Encendido con este lado",
@@ -6556,14 +6683,17 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.runs_44": "44,1 kHz",
     "nam.loudness": "Loudness",
     "nam.crc": "CRC de los pesos",
-    "nam.hint_empty": "No hay nada guardado aquí: una captura .nam con la red A2-Lite se ejecuta en el motor NAM de waveod; cualquier .nam (A1, A2, LSTM, de cualquier tamaño) se puede convertir para el Clone original.",
+    "nam.hint_empty": "No hay nada guardado aquí: una captura .nam con la red A2-Lite se ejecuta en el motor NAM de waveod; cualquier .nam (A1, A2, LSTM, de cualquier tamaño) se puede convertir para el Clone original; un archivo de captura de Clone (.tone, .clo) se ejecuta en el bloque Clone.",
     "nam.hint_original": "Una captura del Clone original (del editor original o convertida por el Studio): se ejecuta en el bloque Clone. Escribir otra captura aquí la reemplaza, y el pedal no tiene forma de deshacerlo.",
+    "nam.hint_long": "Una captura de Clone importada de un archivo: se ejecuta en el bloque Clone con su segundo filtro completo (hasta 1920 puntos, donde el Clone original guarda 1024). Grabar otra captura aquí la sustituye, y el pedal no puede deshacerlo.",
     "nam.hint_broken": "Los pesos guardados no coinciden con el CRC: el slot no suena. Escribe la captura de nuevo.",
     "nam.hint_nam": "Se ejecuta en el motor NAM de waveod. Las capturas entrenadas a 48 kHz se ejecutan a 48 kHz con remuestreo, o a 44,1 kHz si se escribieron así (más livianas, un poco más brillantes).",
-    "nam.write_capture": "Escribir una captura .nam…",
-    "nam.replace_capture": "Reemplazar por una captura .nam…",
+    "nam.write_capture": "Escribir una captura…",
+    "nam.replace_capture": "Reemplazar por una captura…",
     "nam.confirm_title": "¿Escribir en el slot {n} del Clone?",
     "nam.network": "Red",
+    "nam.filters": "Filtros",
+    "nam.filters_taps": "{a} + {b} puntos",
     "nam.weights": "A2-Lite · {n} pesos",
     "nam.loudness_none": "no indicado (-18 dB)",
     "nam.name_label": "Nombre en el pedal (hasta 16 letras)",
@@ -6571,6 +6701,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.engine_nam": "Motor NAM (la red)",
     "nam.engine_clone": "Clone original (convertida)",
     "nam.convert_hint": "Se convierte aquí en el PC al modelo del Clone original (filtro, saturación, filtro), como lo hace el editor original, pero desde cualquier red: {arch}. Una aproximación, mucho más liviana que el motor NAM. Tarda de 10 s a un minuto y medio. Señal de referencia: {di}.",
+    "nam.capture_hint": "Una captura de Clone (filtro, saturación, filtro), grabada tal cual para el bloque Clone, que reproduce su segundo filtro hasta 1920 puntos. El slot guarda {kept} de sus {ir2}.",
+    "nam.capture_levels": "Hecha en otro equipo: sus niveles se llevan a los del pedal, así que Gain 50 lleva la saturación como en ese equipo (suponiendo que ambas entradas lleguen al fondo de escala con la misma tensión).",
     "nam.di_editor": "la del editor original (instalado en este PC)",
     "nam.di_waveod": "la de waveod",
     "nam.rate_aria": "Frecuencia de muestreo",
@@ -6848,6 +6980,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "store.scene_reverted": "Escena {n} de vuelta a como está guardada",
     "store.scene_not_saved": "El preset todavía no se guardó: no hay una escena guardada",
     "store.scene_param_full": "No se pudo: ya hay 32 parámetros de escena, o este no puede tener un valor por escena",
+    "store.scene_full": "Ya hay 32 controles con un valor por escena, así que este cambia en las cuatro",
     "store.scene_fill_block": "El bloque como en la escena {n}, en todas las escenas",
     "store.scene_fill_param": "El valor de la escena {n} en todas las escenas",
     "store.saved": "Preset guardado en {label}",
@@ -7077,6 +7210,24 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "preset.duplicate_title": "Una copia en el siguiente lugar vacío",
     "preset.copy_to": "Copiar a…",
     "preset.export": "Exportar…",
+    "levels.title": "Niveles",
+    "levels.pill_title": "Lo que cada bloque hace con el volumen, para ver cuál ajustar",
+    "levels.adds": "Suma",
+    "levels.takes": "Quita",
+    "levels.total": "Entrada {in} · Preset {out} dB",
+    "levels.held": "Retenido",
+    "levels.no_signal": "Sin señal",
+    "levels.play": "Toca: los niveles aparecen mientras suena la guitarra",
+    "levels.before": "Antes de {name}: más drive que volumen",
+    "levels.preset_vol": "Vol. del preset",
+    "levels.outputs": "Salida",
+    "levels.left": "Izquierda",
+    "levels.right": "Derecha",
+    "levels.no_knob": "Este bloque no tiene control de nivel",
+    "levels.out_note": "Las salidas: el volumen del preset fija su nivel",
+    "levels.reads": "{in} dB a la entrada, {out} dB a la salida",
+    "levels.none": "No le llega nada",
+    "levels.chart_aria": "Lo que cada etapa de la cadena hace con el nivel",
     "preset.compare": "Comparar…",
     "preset.compare_title": "Comparar este preset con otro, o con la edición que está sonando",
     "cmp.kicker": "Comparar presets",
@@ -7507,6 +7658,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Tarjetas",
     "global.scene_chain": "Cadena",
     "global.scene_chain_bank": "Cadena + banco",
+    "global.boot_anim": "Animación de inicio",
     "global.stomp_view": "Pantalla stomp",
     "global.stomp_badges": "Tarjetas + etiquetas",
     "global.pedal_language": "Idioma del pedal",
@@ -7798,6 +7950,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.file_backup": "Backup für waveod",
     "py.file_firmware": "Firmware des Pedals",
     "py.file_nam": "NAM Capture",
+    "py.file_nam_any": "NAM oder Clone Capture",
+    "py.file_clone": "Clone Capture",
     "py.file_module": "Effektmodul für waveod",
     "py.file_bench_any": "Modul oder Blockquelle",
     "py.file_bench_elf": "Modul",
@@ -7855,6 +8009,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clone_original": "Capture des originalen Clone",
     "py.clone_nam": "NAM mit 44,1 kHz",
     "py.clone_nam48": "NAM mit 48 kHz (umgerechnet)",
+    "py.clone_long": "Clone-Capture, lange IR",
     "py.clone_broken": "NAM mit Fehler (CRC)",
     "py.lock_none": "ungesperrt",
     "py.lock_locked": "gesperrt",
@@ -7888,6 +8043,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.bad_info": "unerwartete Antwort auf die Info-Anfrage",
     "py.flash_status_short": "kurze Antwort auf die Flash-Status-Anfrage (Protokoll 13?)",
     "py.clocks_short": "kurze Antwort auf die Takt-Anfrage (Protokoll 20?)",
+    "py.levels_short": "kurze Antwort auf die Anfrage der Pegel (Protokoll 29?)",
     "py.meters_short": "kurze Antwort auf die Anfrage der Pegelanzeigen (Protokoll 21?)",
     "py.lock_test_short": "kurze Antwort auf den Sperrtest",
     "py.get_failed": "das Pedal hat Preset {n} nicht geliefert",
@@ -7974,6 +8130,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clonefit_missing": "der Konverter wurde nicht gefunden (im Quellbaum ausführen:  python tools/wvbuild.py clonefit)",
     "py.clonefit_failed": "die Konvertierung ist fehlgeschlagen: {error}",
     "py.clonefit_no_capture": "die Konvertierung hat kein Clone-Capture erzeugt",
+    "py.clonecap_arch": "Clone-Capture (Filter, Sättigung, Filter)",
+    "py.clonecap_not": "{file} ist kein Clone-Capture",
+    "py.clonecap_ir1": "{file}: der erste Filter hat {n} Taps, mehr als die 256, die der Clone behält",
     "py.midi_cut": "MIDI-Datei vorzeitig zu Ende",
     "py.midi_varlen": "ungültige Zahl variabler Länge",
     "py.midi_not_mid": "keine MIDI-Datei (.mid)",
@@ -8036,7 +8195,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.area_wvpresets": "waveod-Presets",
     "py.area_wvpresets_note": "Presets, Drum-Patterns und Steuerung von waveod",
     "py.area_clone": "Clone-Captures",
-    "py.area_clone_note": "die 20 Clone-Slots (originale Captures oder NAM)",
+    "py.area_clone_note": "Clone-Slots 1-24 (originale Captures oder NAM)",
+    "py.area_clone_ext": "Clone-Captures 25-33",
+    "py.area_clone_ext_note": "Clone-Slots 25-33 nach den Werks-IRs (die Namen liegen im Preset-Bereich von waveod)",
     "py.area_factory": "Werks-Presets (Abschnitt 3)",
     "py.area_factory_note": "die 120 Presets der Firmware-Datei",
     "py.area_effects": "Effektbibliothek (Abschnitt 1)",
@@ -8183,6 +8344,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.with_group": "mit der Gruppe",
     "ctl.block_on": "an / aus",
     "ctl.block_off": "aus / an",
+    "ctl.block_flip": "umschalten",
     "ctl.block_n": "Block {n}",
     "ctl.param_unknown": "Parameter ?",
     "ctl.midi_pc": "MIDI PC {n} · Kanal {ch}",
@@ -8377,6 +8539,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.t_hold": "{k} halten",
     "ctl.dest_blocks": "Blöcke",
     "ctl.act_toggle": "Ein- und ausschalten",
+    "ctl.act_flip": "Umschalten",
+    "ctl.flip_sub": "Jeder Druck schaltet nur diesen Block um",
+    "ctl.flip_cc": "Schaltet bei jedem Wert ab 64 um, darunter nichts",
     "ctl.act_param": "Einen Regler ändern",
     "ctl.act_move": "An beim Bewegen",
     "ctl.act_group": "An mit dieser Seite",
@@ -8492,14 +8657,17 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.runs_44": "44,1 kHz",
     "nam.loudness": "Lautheit",
     "nam.crc": "Gewichte-CRC",
-    "nam.hint_empty": "Hier ist nichts gespeichert: ein .nam-Capture mit A2-Lite-Netz läuft auf der NAM-Engine von waveod; jede .nam (A1, A2, LSTM, jeder Größe) lässt sich für den originalen Clone konvertieren.",
+    "nam.hint_empty": "Hier ist nichts gespeichert: ein .nam-Capture mit A2-Lite-Netz läuft auf der NAM-Engine von waveod; jede .nam (A1, A2, LSTM, jeder Größe) lässt sich für den originalen Clone konvertieren; eine Clone-Capture-Datei (.tone, .clo) läuft im Clone-Block.",
     "nam.hint_original": "Ein Capture des originalen Clone (aus dem Originaleditor oder vom Studio konvertiert): es läuft im Clone-Block. Ein anderes Capture hier zu schreiben ersetzt es, und am Pedal lässt sich das nicht rückgängig machen.",
+    "nam.hint_long": "Ein aus einer Datei importiertes Clone-Capture: Es läuft im Clone-Block mit seinem ganzen zweiten Filter (bis 1920 Taps, wo der originale Clone 1024 behält). Ein anderes Capture hier zu schreiben ersetzt es, und das Pedal kann das nicht rückgängig machen.",
     "nam.hint_broken": "Die gespeicherten Gewichte passen nicht zum CRC: der Slot spielt nicht. Schreiben Sie das Capture erneut.",
     "nam.hint_nam": "Läuft auf der NAM-Engine von waveod. Mit 48 kHz trainierte Captures laufen mit 48 kHz und Umrechnung oder mit 44,1 kHz, wenn so geschrieben (leichter, etwas heller).",
-    "nam.write_capture": ".nam-Capture schreiben…",
-    "nam.replace_capture": "Durch .nam-Capture ersetzen…",
+    "nam.write_capture": "Capture schreiben…",
+    "nam.replace_capture": "Durch ein Capture ersetzen…",
     "nam.confirm_title": "In Clone-Slot {n} schreiben?",
     "nam.network": "Netz",
+    "nam.filters": "Filter",
+    "nam.filters_taps": "{a} + {b} Taps",
     "nam.weights": "A2-Lite · {n} Gewichte",
     "nam.loudness_none": "nicht angegeben (-18 dB)",
     "nam.name_label": "Name am Pedal (bis 16 Zeichen)",
@@ -8507,6 +8675,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.engine_nam": "NAM-Engine (das Netz)",
     "nam.engine_clone": "Originaler Clone (konvertiert)",
     "nam.convert_hint": "Hier am PC in das Modell des originalen Clone konvertiert (Filter, Sättigung, Filter), wie es der Originaleditor tut, aber aus jedem Netz: {arch}. Eine Näherung, viel leichter als die NAM-Engine. Dauert 10 s bis anderthalb Minuten. Referenzsignal: {di}.",
+    "nam.capture_hint": "Ein Clone-Capture (Filter, Sättigung, Filter), so wie es ist für den Clone-Block gespeichert, der seinen zweiten Filter bis 1920 Taps spielt. Der Slot behält {kept} seiner {ir2}.",
+    "nam.capture_levels": "Auf einem anderen Gerät erstellt: Die Pegel werden an die des Pedals angepasst, sodass Gain 50 die Sättigung wie dort antreibt (angenommen, beide Eingänge erreichen Vollaussteuerung bei derselben Spannung).",
     "nam.di_editor": "das des Originaleditors (auf diesem PC installiert)",
     "nam.di_waveod": "das von waveod",
     "nam.rate_aria": "Abtastrate",
@@ -8784,6 +8954,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "store.scene_reverted": "Szene {n} wieder wie gespeichert",
     "store.scene_not_saved": "Das Preset wurde noch nicht gespeichert: es gibt keine gespeicherte Szene",
     "store.scene_param_full": "Nicht möglich: es gibt schon 32 Szenenparameter, oder dieser kann keinen Wert pro Szene haben",
+    "store.scene_full": "32 Regler haben schon einen Wert pro Szene, dieser ändert sich daher in allen vier",
     "store.scene_fill_block": "Block wie in Szene {n}, in allen Szenen",
     "store.scene_fill_param": "Wert aus Szene {n} in allen Szenen",
     "store.saved": "Preset in {label} gespeichert",
@@ -9013,6 +9184,24 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "preset.duplicate_title": "Eine Kopie am nächsten freien Platz",
     "preset.copy_to": "Kopieren nach…",
     "preset.export": "Exportieren…",
+    "levels.title": "Pegel",
+    "levels.pill_title": "Was jeder Block mit der Lautstärke macht: so sieht man, an welchem zu drehen ist",
+    "levels.adds": "Hebt an",
+    "levels.takes": "Senkt ab",
+    "levels.total": "Ein {in} · Preset {out} dB",
+    "levels.held": "Gehalten",
+    "levels.no_signal": "Kein Signal",
+    "levels.play": "Spielen: die Pegel erscheinen, solange die Gitarre klingt",
+    "levels.before": "Vor {name}: mehr Drive als Lautstärke",
+    "levels.preset_vol": "Preset-Vol.",
+    "levels.outputs": "Ausgang",
+    "levels.left": "Links",
+    "levels.right": "Rechts",
+    "levels.no_knob": "Dieser Block hat keinen Pegelregler",
+    "levels.out_note": "Die Ausgänge: die Preset-Lautstärke bestimmt ihren Pegel",
+    "levels.reads": "{in} dB am Eingang, {out} dB am Ausgang",
+    "levels.none": "Es kommt nichts an",
+    "levels.chart_aria": "Was jede Stufe der Kette mit dem Pegel macht",
     "preset.compare": "Vergleichen…",
     "preset.compare_title": "Dieses Preset mit einem anderen vergleichen, oder mit den Änderungen, die gerade spielen",
     "cmp.kicker": "Presets vergleichen",
@@ -9443,6 +9632,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Karten",
     "global.scene_chain": "Kette",
     "global.scene_chain_bank": "Kette + Bank",
+    "global.boot_anim": "Startanimation",
     "global.stomp_view": "Stomp-Ansicht",
     "global.stomp_badges": "Karten + Badges",
     "global.pedal_language": "Sprache des Pedals",
@@ -9734,6 +9924,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.file_backup": "Backup waveod",
     "py.file_firmware": "Firmware del pedale",
     "py.file_nam": "Cattura NAM",
+    "py.file_nam_any": "Cattura NAM o Clone",
+    "py.file_clone": "Cattura Clone",
     "py.file_module": "Modulo effetto waveod",
     "py.file_bench_any": "Modulo o sorgente di un blocco",
     "py.file_bench_elf": "Modulo",
@@ -9791,6 +9983,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clone_original": "cattura Clone originale",
     "py.clone_nam": "NAM a 44,1 kHz",
     "py.clone_nam48": "NAM a 48 kHz (ricampionato)",
+    "py.clone_long": "cattura Clone, IR lunga",
     "py.clone_broken": "NAM con un errore (CRC)",
     "py.lock_none": "non bloccato",
     "py.lock_locked": "bloccato",
@@ -9824,6 +10017,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.bad_info": "risposta inattesa alla richiesta di informazioni",
     "py.flash_status_short": "risposta troppo corta alla richiesta dello stato della flash (protocollo 13?)",
     "py.clocks_short": "risposta troppo corta alla richiesta dei clock (protocollo 20?)",
+    "py.levels_short": "risposta breve alla richiesta dei livelli (protocollo 29?)",
     "py.meters_short": "risposta breve alla richiesta degli indicatori (protocollo 21?)",
     "py.lock_test_short": "risposta troppo corta al test del blocco",
     "py.get_failed": "il pedale non ha restituito il preset {n}",
@@ -9910,6 +10104,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.clonefit_missing": "il convertitore non è stato trovato (nei sorgenti: esegui  python tools/wvbuild.py clonefit)",
     "py.clonefit_failed": "la conversione non è riuscita: {error}",
     "py.clonefit_no_capture": "la conversione non ha prodotto una cattura Clone",
+    "py.clonecap_arch": "cattura Clone (filtro, saturazione, filtro)",
+    "py.clonecap_not": "{file} non è una cattura Clone",
+    "py.clonecap_ir1": "{file}: il primo filtro ha {n} punti, più dei 256 che il Clone conserva",
     "py.midi_cut": "file MIDI troncato",
     "py.midi_varlen": "numero a lunghezza variabile non valido",
     "py.midi_not_mid": "non è un file MIDI (.mid)",
@@ -9972,7 +10169,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "py.area_wvpresets": "Preset waveod",
     "py.area_wvpresets_note": "preset, ritmi e controlli di waveod",
     "py.area_clone": "Catture Clone",
-    "py.area_clone_note": "i 20 slot Clone (catture originali o NAM)",
+    "py.area_clone_note": "slot Clone 1-24 (catture originali o NAM)",
+    "py.area_clone_ext": "Catture Clone 25-33",
+    "py.area_clone_ext_note": "slot Clone 25-33, dopo gli IR di fabbrica (i nomi stanno nell'area preset di waveod)",
     "py.area_factory": "Preset di fabbrica (sezione 3)",
     "py.area_factory_note": "i 120 preset del file del firmware",
     "py.area_effects": "Libreria effetti (sezione 1)",
@@ -10119,6 +10318,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.with_group": "con il gruppo",
     "ctl.block_on": "acceso / spento",
     "ctl.block_off": "spento / acceso",
+    "ctl.block_flip": "alterna",
     "ctl.block_n": "blocco {n}",
     "ctl.param_unknown": "parametro ?",
     "ctl.midi_pc": "MIDI PC {n} · canale {ch}",
@@ -10313,6 +10513,9 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "ctl.t_hold": "Tenere {k}",
     "ctl.dest_blocks": "Blocchi",
     "ctl.act_toggle": "Accendere e spegnere",
+    "ctl.act_flip": "Alternare",
+    "ctl.flip_sub": "Ogni pressione inverte solo questo blocco",
+    "ctl.flip_cc": "Si inverte a ogni valore da 64 in su, ignora gli altri",
     "ctl.act_param": "Cambiare una manopola",
     "ctl.act_move": "Acceso al movimento",
     "ctl.act_group": "Acceso con questo lato",
@@ -10428,14 +10631,17 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.runs_44": "44,1 kHz",
     "nam.loudness": "Loudness",
     "nam.crc": "CRC dei pesi",
-    "nam.hint_empty": "Qui non c'è niente: una cattura .nam con la rete A2-Lite gira sul motore NAM di waveod; qualsiasi .nam (A1, A2, LSTM, di qualsiasi dimensione) può essere convertito per il Clone originale.",
+    "nam.hint_empty": "Qui non c'è niente: una cattura .nam con la rete A2-Lite gira sul motore NAM di waveod; qualsiasi .nam (A1, A2, LSTM, di qualsiasi dimensione) può essere convertito per il Clone originale; un file di cattura Clone (.tone, .clo) gira nel blocco Clone.",
     "nam.hint_original": "Una cattura del Clone originale (dall'editor originale o convertita dallo Studio): gira nel blocco Clone. Scrivere qui un'altra cattura la sostituisce, e il pedale non ha modo di annullarlo.",
+    "nam.hint_long": "Una cattura Clone importata da un file: gira nel blocco Clone con il secondo filtro intero (fino a 1920 punti, dove il Clone originale ne conserva 1024). Scrivere un'altra cattura qui la sostituisce, e il pedale non può annullarlo.",
     "nam.hint_broken": "I pesi memorizzati non corrispondono al CRC: lo slot non suona. Scrivi di nuovo la cattura.",
     "nam.hint_nam": "Gira sul motore NAM di waveod. Le catture addestrate a 48 kHz girano a 48 kHz con ricampionamento, oppure a 44,1 kHz se scritte così (più leggere, un po' più brillanti).",
-    "nam.write_capture": "Scrivi una cattura .nam…",
-    "nam.replace_capture": "Sostituisci con una cattura .nam…",
+    "nam.write_capture": "Scrivi una cattura…",
+    "nam.replace_capture": "Sostituisci con una cattura…",
     "nam.confirm_title": "Scrivere nello slot Clone {n}?",
     "nam.network": "Rete",
+    "nam.filters": "Filtri",
+    "nam.filters_taps": "{a} + {b} punti",
     "nam.weights": "A2-Lite · {n} pesi",
     "nam.loudness_none": "non indicata (-18 dB)",
     "nam.name_label": "Nome sul pedale (fino a 16 lettere)",
@@ -10443,6 +10649,8 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "nam.engine_nam": "Motore NAM (la rete)",
     "nam.engine_clone": "Clone originale (convertita)",
     "nam.convert_hint": "Convertita qui sul PC nel modello del Clone originale (filtro, saturazione, filtro), come fa l'editor originale, ma da qualsiasi rete: {arch}. Un'approssimazione, molto più leggera del motore NAM. Richiede da 10 s a un minuto e mezzo. Segnale di riferimento: {di}.",
+    "nam.capture_hint": "Una cattura Clone (filtro, saturazione, filtro), salvata così com'è per il blocco Clone, che suona il secondo filtro fino a 1920 punti. Lo slot ne conserva {kept} dei suoi {ir2}.",
+    "nam.capture_levels": "Fatta su un altro apparecchio: i livelli vengono portati a quelli del pedale, così Gain 50 spinge la saturazione come su quell'apparecchio (supponendo che entrambi gli ingressi arrivino al fondo scala con la stessa tensione).",
     "nam.di_editor": "quello dell'editor originale (installato su questo PC)",
     "nam.di_waveod": "quello di waveod",
     "nam.rate_aria": "Frequenza",
@@ -10720,6 +10928,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "store.scene_reverted": "Scena {n} riportata a come è salvata",
     "store.scene_not_saved": "Il preset non è ancora stato salvato: non c'è una scena memorizzata",
     "store.scene_param_full": "Non è stato possibile: ci sono già 32 parametri di scena, oppure questo non può avere un valore per scena",
+    "store.scene_full": "Ci sono già 32 manopole con un valore per scena, quindi questa cambia in tutte e quattro",
     "store.scene_fill_block": "Il blocco come nella scena {n}, in tutte le scene",
     "store.scene_fill_param": "Il valore della scena {n} in tutte le scene",
     "store.saved": "Preset salvato in {label}",
@@ -10949,6 +11158,24 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "preset.duplicate_title": "Una copia nel prossimo posto vuoto",
     "preset.copy_to": "Copia in…",
     "preset.export": "Esporta…",
+    "levels.title": "Livelli",
+    "levels.pill_title": "Cosa fa ogni blocco al volume, per vedere quale regolare",
+    "levels.adds": "Aggiunge",
+    "levels.takes": "Toglie",
+    "levels.total": "Ingresso {in} · Preset {out} dB",
+    "levels.held": "Tenuto",
+    "levels.no_signal": "Nessun segnale",
+    "levels.play": "Suona: i livelli appaiono mentre la chitarra suona",
+    "levels.before": "Prima di {name}: più drive che volume",
+    "levels.preset_vol": "Vol. preset",
+    "levels.outputs": "Uscita",
+    "levels.left": "Sinistra",
+    "levels.right": "Destra",
+    "levels.no_knob": "Questo blocco non ha una manopola di livello",
+    "levels.out_note": "Le uscite: il volume del preset ne fissa il livello",
+    "levels.reads": "{in} dB in ingresso, {out} dB in uscita",
+    "levels.none": "Non gli arriva nulla",
+    "levels.chart_aria": "Cosa fa ogni passo della catena al livello",
     "preset.compare": "Confronta…",
     "preset.compare_title": "Confronta questo preset con un altro, o con le modifiche che stanno suonando",
     "cmp.kicker": "Confronta preset",
@@ -11379,6 +11606,7 @@ export const STRINGS: Record<Lang, Record<MsgKey, string>> = {
     "global.scene_cards": "Schede",
     "global.scene_chain": "Catena",
     "global.scene_chain_bank": "Catena + banco",
+    "global.boot_anim": "Animazione di avvio",
     "global.stomp_view": "Schermata stomp",
     "global.stomp_badges": "Schede + badge",
     "global.pedal_language": "Lingua del pedale",

@@ -39,6 +39,11 @@ int main(int argc, char **argv)
             printf("%d checks, %d failed\n", test_checks, test_failures);
             return test_failures ? 1 : 0;
         }
+        if (strcmp(argv[i], "--tone-stack") == 0) { /* the amps' tone stacks alone */
+            test_tone_stack();
+            printf("%d checks, %d failed\n", test_checks, test_failures);
+            return test_failures ? 1 : 0;
+        }
         if (strcmp(argv[i], "--dump") == 0 && i + 1 < argc)
             dump = argv[++i];
         else
@@ -52,6 +57,7 @@ int main(int argc, char **argv)
     test_looper();
     test_route_insert();
     test_lanes();
+    test_level_view();
     test_favorites();
     test_editor();
     test_midi();
@@ -61,6 +67,7 @@ int main(int argc, char **argv)
     test_blocks();
     test_mods();
     test_drives();
+    test_tone_stack();
     test_chorus();
     test_pro_eq();
     test_modfx();
@@ -68,6 +75,8 @@ int main(int argc, char **argv)
     test_reverb();
     test_plate();
     test_nam();
+    test_clone_long();
+    test_capture();
     test_spectrum();
     test_synth();
     test_io_volume();

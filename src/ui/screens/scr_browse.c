@@ -23,6 +23,7 @@
  * Not default, Delete (tap twice). A model with a default favorite has the star at its row's end: choosing it starts
  * from that favorite.
  */
+#include "engine/blocks.h"
 #include "model/favorites.h"
 #include "ui/i18n.h"
 #include "ui/images/icons.h"
@@ -136,7 +137,7 @@ static struct {
 static const char *group_of(int menu, const struct catalog_item *item)
 {
     if (menu == MENU_CLONE)                     /* the original's captures, then NAM's (engine/nam_block.c) */
-        return item->block ? "NAM" : T(MSG_BROWSE_CAPTURES);
+        return block_is_nam(item->block) ? "NAM" : T(MSG_BROWSE_CAPTURES);
     if (menu == MENU_IR)
         return T(MSG_BROWSE_USER);
     if (catalog_is_special(menu))
@@ -935,7 +936,7 @@ static void refresh_models(struct ui_ctx *ui)
                                                              : CLONE_ORIGINAL;
         uint32_t ink = on ? col : C_SECOND;
         show(r->rs, kind == CLONE_NAM_48K);
-        if (kind == CLONE_ORIGINAL) {
+        if (kind == CLONE_ORIGINAL || kind == CLONE_LONG) {
             show(r->tag, 0);
         } else {
             int tw = row_tag(r, w, 40, kind == CLONE_NAM_48K ? "48k" : "44.1k", ink);

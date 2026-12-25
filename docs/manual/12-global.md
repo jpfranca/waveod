@@ -16,7 +16,7 @@ selected group.
 The selected group's settings are on the [knob cards](01-getting-around.md#the-knob-cards) at the bottom, three at a
 time, one on each of **Knobs 1, 2, 3**. The line under the title says what pushing the **MENU knob** does there:
 
-- `Display · 1 of 2 · push MENU for more`: the group has more than three settings; push the **MENU knob** for the
+- `Display · 1 of 3 · push MENU for more`: the group has more than three settings; push the **MENU knob** for the
   next three.
 - `Output EQ · push MENU to open`: the group opens a screen of its own (the pedal calibration, the output EQ, the
   actions of every preset, the latency test, `About`).
@@ -62,7 +62,9 @@ Page 2: `MIDI`, `Presets`, `Controls`, `Display`, `Latency`, `About`.
 
 #### Volumes
 
-Every jack's level in one place: `Input`, `FX return` and `Aux in` on the top row, `Out L`, `Out R` and `FX send`
+![The volumes, as the pedal comes](images/12_volumes.png)
+
+Every jack's level in one place (also `Volumes` on the [menu screen](01-getting-around.md#the-menu-screen)): `Input`, `FX return` and `Aux in` on the top row, `Out L`, `Out R` and `FX send`
 below. `Input` is the `Input level` above (−20 to +20 dB) and `Aux in` is `Aux in level` (0 to 100): the same
 settings, changed from either place. `FX return` and the outputs have a volume of their own, 0 to 100: 100 is the
 jack as it comes (as the pedal comes), 50 is −12 dB, 0 is silence. The line under the title says `Normal I/O` (the FX
@@ -180,6 +182,7 @@ every preset, which work wherever the preset has none of its own.
 | `Touch mark` | `On` shows a mark where your finger touches, to check the touch screen. `Off` as the pedal comes. |
 | `Scenes screen` | How the Scenes home screen looks: `Cards` (as the pedal comes), `Chain` (a small map of the chain above the four scenes, each block lit while it is on) or `Chain + bank` (the same, with **BANK −** and **BANK +** over scenes 3 and 4). See [The chain views](02-playing-live.md#the-chain-views). |
 | `Stomp screen` | How the Stomp home screen looks: `Cards` (as the pedal comes), `Cards + badges` (the same under the chain's blocks on one line) or `Chain` (the chain drawn as on the chain screen, with the pairs' line, above **A**, **B** and **C** / **D** with **BANK −** and **BANK +** over them). See [The Stomp screen's views](02-playing-live.md#the-stomp-screens-views). |
+| `Start-up animation` | `On` (as the pedal comes) plays the logo's animation when the pedal is switched on, about 3 seconds; any control skips it. `Off` shows the home screen at once, with the footswitches and the other controls working from the first moment. The sound is there from the start either way. It takes effect the next time the pedal is switched on. |
 
 ### `Latency`
 
@@ -316,6 +319,8 @@ The pedal stores the EQ when you leave the screen; if that fails it says `Could 
 
 ### Profiles and outputs
 
+![The output EQ's profiles](images/12_eq_profiles.png)
+
 The EQ has ten profiles, each a whole EQ with a name (`EQ 1` to `EQ 10` as the pedal comes): one for the PA, one
 for headphones, one for a room. The chip at the top left of the graph says which one plays (`1 · EQ 1`), and the
 outputs when they are not `L + R`. Tap it, push **SAVE**, or turn the **MENU knob** past `Level` onto it (it rings
@@ -338,7 +343,8 @@ The footswitch and MIDI functions `EQ profile 1` to `EQ profile 10`, `EQ profile
 ![The latency test, after a test with a cable](images/12_latency.png)
 
 Latency is the short time the sound takes to go through the pedal, from the input to the output. This screen,
-`Latency test`, measures it. Open it with Settings › `Latency` and push the **MENU knob**.
+`Latency test`, measures it. Open it with Settings › `Latency` and push the **MENU knob**, or from the menu's
+[`Utilities`](01-getting-around.md#utilities).
 
 Choose a test on the top row:
 

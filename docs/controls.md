@@ -81,7 +81,7 @@ preset or the global table) runs its GLOBAL function when released, as the origi
 
 | Link | Action |
 |---|---|
-| Block | The block on while the key is on (or inverted: off while it is on) |
+| Block | The block on while the key is on (or inverted: off while it is on), or, with Toggle, flipped by each press |
 | Parameter | A parameter of a block at its ON value while the key is on, at its OFF value otherwise |
 | Scene | Scene 1-4, the next or the previous one |
 | Function | One of the functions below |
@@ -91,6 +91,13 @@ and the delay's feedback up at once); a momentary link holds the ON side while t
 is read back from the first of them (the block's switch, or which value the parameter is nearer), so switching that
 block elsewhere moves the key too. Removing a block removes its links; another effect in its place drops its
 parameter links.
+
+**Toggle.** A block's on and off link with Toggle on stands apart from that state: each press inverts its block as it is then, on or
+off, whatever the key's other links do. Two toggles on one key swap two blocks that are not in step, and keep them
+so. The others' state is read from the first link that is not a toggle; the LED and the card show the first link of
+all, a toggle's block included. There is no momentary toggle and nothing to invert, so the screens hide Only while held and Reversed. It is the value 2 of the block
+link's `arg` (`enum control_block` in fw/preset_format.h: on, reversed, toggle); firmware before protocol 28 plays it
+as reversed.
 
 **A footswitch's mode.** Each footswitch (A-D, BANK -/+) has a **MODE** per footswitch mode (preset, stomp,
 scenes): **FREE** (free, the default) or **ALTERNATE** (alternate).
@@ -268,7 +275,9 @@ curve, moved in the audio interrupt every block. Not on the global table.
 
 A MIDI control change is a key like the pedals, in every mode (not CC 0, bank select, and not 68 / 69, the tempo).
 Its value moves its parameter links and MIDI out CCs (0..127 as heel..toe, along the curve); its blocks are on from
-64 up (TURN BLOCK OFF: off); its functions, scenes and program changes run from 64 up. A CC with links in the
+64 up (TURN BLOCK OFF: off), or, with Toggle on, inverted by each value from 64 up and left alone by lower ones (a
+controller that only ever sends 127 switches at every press); its functions, scenes and program changes run from 64
+up. A CC with links in the
 preset does that instead of its fixed meaning (the table in the original's MIDI chart, CC 30 for the scenes...),
 for that preset only.
 
@@ -318,7 +327,8 @@ Nothing here, which opens Same as every preset / Different in this preset / Noth
 the same hint as the pedal's, then Second function, Name and colour and, while the second function is on, Second
 name and colour (Toe switch for expression pedal 1). Opening a
 chip puts the action's destination in place of the map: Blocks (Turn it on and off or Change a knob; a pedal's On
-when it moves / On with this side; Knob, Only while held, Reversed, the two values and the curve), Scenes,
+when it moves / On with this side; Knob, Toggle (a pedal of protocol 28), Only while held, Reversed, the two values and
+the curve), Scenes,
 Functions, Modulators and MIDI (Send a control change / Send a program change, Controller or Program, Channel,
 Value when off / on, Sent or Curve). As on the pedal, a new action left without a choice goes, and an Every preset
 chip opened becomes the preset's only if something is changed (the copy of its group is taken back otherwise).
@@ -547,8 +557,9 @@ four equal to its blocks.
   becomes a scene parameter: the other scenes keep the value it had, the active one gets the new one (marked SCENE on
   the chain and edit screens). Pedals, footswitch parameter links, MIDI links and a pasted block never make one.
   To make a parameter the same in every scene again: hold it on the edit screen, VALUE PER SCENE (at the value it
-  has now). With KNOBS IN SCENE: MANUAL, only the parameters marked there have values per scene. Up to 32 per preset
-  (a notice when full: further parameters stay the preset's).
+  has now). With KNOBS IN SCENE: MANUAL, only the parameters marked there have values per scene. Up to 32 per preset.
+  When full (AUTO), a further one takes the place of one with the same value in every scene, which is the preset's
+  again; with none, a notice, and the parameter stays the preset's: it changes in every scene.
 - **Saved with the preset:** SAVE stores the scenes and which one is active; loading the preset plays that one.
   The expression pedals move parameters without changing the scenes.
 - **Tab SCENES (for playing):** the four scenes on A-D like the stomp tab's cards, with a mark per block of the chain
@@ -724,7 +735,7 @@ settings in three cells on the knobs, with ‹ › when it has more than three.
 | MIDI | INPUT: TRS ONLY / USB ONLY / TRS AND USB (where program and control changes are taken from); TRS / USB CHANNEL: OMNI / 1..16; TEMPO SOURCE: INTERNAL (taps, knobs) / TRS CLOCK / USB CLOCK / EXTERNAL CLOCK (only the MIDI clock) / INTERNAL + CLOCK; SEND CLOCK: OFF / TRS / USB / TRS AND USB (MIDI clock at the running tempo) |
 | PRESETS | GLOBAL TEMPO: OFF / 40..300 BPM, when on the effects follow it instead of each preset's tempo (shared with the stock firmware); SPILLOVER: OFF / UP TO 2 s / 5 s / 10 s (factory) / 20 s, the delays and reverbs of the preset that was playing ring out after a preset change for at most that long (docs/spillover.md); KNOBS IN SCENE: AUTO (factory: a parameter turned while the scenes are in play gets a value per scene) / MANUAL (only those marked VALUE PER SCENE), see Scenes; CAB / IR ENGINE: WAVEOD / ORIGINAL, the engine of the Cab and User IR blocks, the preset reloads (docs/cab.md); BANK SELECT: WAIT (factory: BANK - / + open the BANK screen) / INSTANT (the next bank's preset with the same letter loads at once), record 0 +0x2D, shared with the stock firmware; AUTO CAB: ON (factory) / OFF, an amp chosen also sets its cabinet in the Cab blocks it plays through (06 Models, below), record 0 +0x11, the stock firmware's Auto CAB Match (editor setting 26) |
 | CONTROLS | LINKS: opens CONTROLS on the global table (see "Global controls" above) |
-| DISPLAY | BRIGHTNESS 10..100 %; TOUCH MARK: marker and coordinates under the finger; SCENE SCREEN: CARDS (factory) / CHAIN / CHAIN + BANK, the SCENES tab as the cards or as a map of the chain (its rows, joints and ends, each block lit while on, read only) over the four scene keys, with BANK - / + over C / D in halves on CHAIN + BANK; STOMP SCREEN: CARDS (factory) / CARDS + BADGES / CHAIN, the STOMP tab as the cards, the cards under the chain's tiles, or the CHAIN tab's grid, then the pairs' line and A, B and C / D in halves under BANK - / + (see 02 Stomp) |
+| DISPLAY | BRIGHTNESS 10..100 %; TOUCH MARK: marker and coordinates under the finger; SCENE SCREEN: CARDS (factory) / CHAIN / CHAIN + BANK, the SCENES tab as the cards or as a map of the chain (its rows, joints and ends, each block lit while on, read only) over the four scene keys, with BANK - / + over C / D in halves on CHAIN + BANK; START-UP ANIMATION: ON (factory) / OFF, OFF shows the home screen at once at power-up, the controls live with it, from the next power-up (settings.boot_anim_off, editor setting 47); STOMP SCREEN: CARDS (factory) / CARDS + BADGES / CHAIN, the STOMP tab as the cards, the cards under the chain's tiles, or the CHAIN tab's grid, then the pairs' line and A, B and C / D in halves under BANK - / + (see 02 Stomp) |
 | LATENCY | TEST: opens the latency test, with the last result |
 | SYSTEM | DIAGNOSTICS: the panel (clock and the bootloader's, DSP load, watchdog, the last crash, touch, USB, MIDI, flash controller and last flash error); PROTECTION: a knob picks FAULT / HANG / HANG, NO IRQ, a tap on it runs it: the pedal restarts and tells what happened (saves the settings first; unsaved preset edits are lost); VERSION: git revision of the build |
 

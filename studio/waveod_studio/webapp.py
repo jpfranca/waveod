@@ -19,6 +19,7 @@ import time
 
 from waveod_studio import backup as B
 from waveod_studio import bench as BN
+from waveod_studio import clonecap as CC
 from waveod_studio import clonefit as CF
 from waveod_studio import compare as CMP
 from waveod_studio import controls as CT
@@ -60,7 +61,7 @@ FILES = dict(
              ('py.file_native', '*.prst')),
     backup=(('py.file_backup', '*.wvbak'),),
     firmware=(('py.file_firmware', '*.bin'),),
-    nam=(('py.file_nam', '*.nam'),),
+    nam=(('py.file_nam_any', '*.nam;*.tone;*.clo'), ('py.file_nam', '*.nam'), ('py.file_clone', '*.tone;*.clo')),
     module=(('py.file_module', '*.elf'),),
     bench=(('py.file_bench_any', '*.elf;*.c'), ('py.file_bench_elf', '*.elf'), ('py.file_bench_c', '*.c')),
     dump=(('py.file_dump', '*.bin'),),
@@ -631,6 +632,21 @@ class Api:
         try:
             pedal = self._pedal
             return pedal.meters() if pedal is not None else None
+        except Exception:                           # noqa: BLE001 - the link's own watch tells when it is gone
+            return None
+        finally:
+            self._lock.release()
+
+    def levels(self):
+        """what each block does to the level (protocol.levels), or None: no pedal, one older than protocol 29, or
+        another call has it (the levels view asks a few times a second, like the meters: never queued)"""
+        if self._pedal is None or self._updating or (self._info or {}).get('protocol', 0) < 29:
+            return None
+        if not self._lock.acquire(blocking=False):
+            return None
+        try:
+            pedal = self._pedal
+            return pedal.levels() if pedal is not None else None
         except Exception:                           # noqa: BLE001 - the link's own watch tells when it is gone
             return None
         finally:
@@ -1271,14 +1287,38 @@ class Api:
 
     # ------------------------------------------------------------------ the NAM screen (Clone slots, protocol 6)
     def clones(self):
-        """the Clone slots (20; 10 on a firmware before them): [dict(slot, kind, kind_text, named, name,
+        """the Clone slots (33; 20 or 10 on earlier firmware): [dict(slot, kind, kind_text, named, name,
         sample_rate?, loudness?, crc?)]"""
         return [dict(s, kind_text=P.CLONE_KINDS.get(s['kind'], '?')) for s in self._call(lambda p: p.clones())]
 
     def pick_nam(self):
-        """a .nam the user picks, checked: what nam_preview gives, or None when cancelled"""
+        """a .nam or a Clone capture file the user picks, checked: what nam_preview / capture_preview gives, or None
+        when cancelled"""
         path = self._ask_path(False, file_types('nam'), 'nam')
-        return self.nam_preview(path) if path else None
+        if not path:
+            return None
+        return self.capture_preview(path) if path.lower().endswith(('.tone', '.clo')) else self.nam_preview(path)
+
+    def capture_preview(self, path):
+        """what a Clone capture file (.tone, .clo) brings (nothing written; clonecap.py): dict(path, file, name,
+        capture=True, ir1, ir2 (taps in the file), kept (IR 2's taps the slot keeps), levels (brought to the pedal's
+        levels), cab (IR 2 holds a cabinet)) and the fields a .nam's preview has (arch: the kind in words)"""
+        data = CC.load(path)
+        return dict(path=path, file=os.path.basename(path), name=CC.default_name(path), capture=True,
+                    arch=tr('py.clonecap_arch'), lite=False, convert=False, sample_rate=44100.0, loudness=None,
+                    weights=0, bytes=CC.STORED, rate48=False, **CC.info(data))
+
+    def write_capture(self, slot, path, name):
+        """a Clone capture file stored in Clone slot `slot` under `name` for the long IR 2 Clone (clonecap.py); it
+        replaces what the slot held. The slots afterwards."""
+        i = int(slot)
+        data = CC.slot_data(CC.load(path))
+        nm = str(name).strip()[:16] or CC.default_name(path)
+
+        def go(p):
+            p.write_clone(i, nm, data)
+            return p.clones()
+        return [dict(s, kind_text=P.CLONE_KINDS.get(s['kind'], '?')) for s in self._call(go)]
 
     def nam_preview(self, path):
         """what a .nam brings (nothing written): dict(path, file, name, arch (the network, in words), sample_rate,

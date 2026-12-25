@@ -37,6 +37,8 @@ struct stored {
     uint8_t eq_profile;                     /* added: 0 (older records) = the first global EQ profile */
     uint8_t eq_outs;                        /* added: the global EQ's outputs ^ L + R, so 0 (older records) = L + R */
     uint8_t master_hold;                    /* added: MASTER's hold, level + 1; 0 (older records) = not held */
+    uint8_t boot_anim_off;                  /* added, in the byte that padded the record: 0 (older records) = the
+                                               start-up animation plays */
     uint8_t stomp_view;                     /* added: 0 (older records) = the cards */
 };
 
@@ -96,6 +98,7 @@ static void to_stored(const struct settings *s, struct stored *o)
     o->eq_profile = s->eq_profile;
     o->eq_outs = (uint8_t)((s->eq_outs ^ GEQ_OUT_DEFAULT) & GEQ_OUT_ALL);
     o->master_hold = s->master_hold <= 101 ? s->master_hold : 0;
+    o->boot_anim_off = s->boot_anim_off != 0;
     o->stomp_view = s->stomp_view;
 }
 
@@ -131,8 +134,8 @@ void settings_load(struct settings *s, const struct preset_source *src)
     s->eq_profile = o.eq_profile < EQ_PROFILES ? o.eq_profile : 0;
     s->eq_outs = (uint8_t)((o.eq_outs ^ GEQ_OUT_DEFAULT) & GEQ_OUT_ALL);
     s->master_hold = o.master_hold <= 101 ? o.master_hold : 0;
-    /* 3 was CHAIN + CARDS, taken out (CHAIN since) */
-    s->stomp_view = o.stomp_view < SETTINGS_STOMP_VIEWS ? o.stomp_view : o.stomp_view == 3 ? 2 : 0;
+    s->boot_anim_off = o.boot_anim_off == 1;
+    s->stomp_view = o.stomp_view < SETTINGS_STOMP_VIEWS ? o.stomp_view : 0;
 }
 
 void settings_apply(const struct settings *s)
@@ -174,7 +177,8 @@ int settings_save(const struct settings *s, struct preset_source *src)
         s->cpu_clock == defaults.cpu_clock && s->scene_view == defaults.scene_view && s->theme == defaults.theme &&
         s->tuner_mono == defaults.tuner_mono && s->master_out == defaults.master_out &&
         s->eq_profile == defaults.eq_profile && s->eq_outs == defaults.eq_outs &&
-        s->master_hold == defaults.master_hold && s->stomp_view == defaults.stomp_view &&
+        s->master_hold == defaults.master_hold && s->boot_anim_off == defaults.boot_anim_off &&
+        s->stomp_view == defaults.stomp_view &&
         memcmp(s->io_vol, defaults.io_vol, sizeof s->io_vol) == 0)
         return 0;                           /* nothing stored and nothing to store */
     int flash = engine_flash_begin();     /* the audio plays on: nothing in it reads the flash */

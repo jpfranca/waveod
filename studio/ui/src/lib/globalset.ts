@@ -58,13 +58,17 @@ const sceneView: Row = { name: 'scene_view', get title() { return t('global.scen
                          control: choice('global.scene_cards', 'global.scene_chain', 'global.scene_chain_bank') };
 
 /** the STOMP tab: the cards (with the chain's tiles over them), or the CHAIN tab's grid over the pairs and the keys
- *  (setting 47) */
+ *  (setting 120) */
 const stompView: Row = { name: 'stomp_view', get title() { return t('global.stomp_view'); }, optional: true,
                          control: choice('global.scene_cards', 'global.stomp_badges', 'global.scene_chain') };
 
 /** the tuner's strummed view of the six strings (setting 43, tuner_mono: 1 = off, the one-note tuner only) */
 const tunerStrum: Row = { name: 'tuner_mono', get title() { return t('global.tuner_strum'); }, optional: true,
                           control: toggle('global.off', 'global.on') };
+
+/** the start-up animation (setting 47, boot_anim_off: 1 = the home screen at once), from the next power-up */
+const bootAnim: Row = { name: 'boot_anim_off', get title() { return t('global.boot_anim'); }, optional: true,
+                        control: toggle('global.off_f', 'global.on_f') };
 
 /** an amp chosen takes its cabinet to the Cab blocks after it (record 0 +0x11, the stock firmware's Auto CAB Match;
  *  setting 26) */
@@ -144,6 +148,7 @@ export const CARDS: Card[] = [
     row('cursor', 'global.cursor', toggle('global.on_f', 'global.off_f')),
     sceneView,
     stompView,
+    bootAnim,
     language,
   ]),
   card('exp', 'global.card_exp', 'pedal', [

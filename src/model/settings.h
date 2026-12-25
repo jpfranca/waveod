@@ -46,6 +46,7 @@ struct settings {
     uint8_t eq_outs;                        /* the outputs the global EQ is on: dsp/global_eq.h GEQ_OUT_* bits */
     uint8_t master_hold;                    /* MASTER held at level master_hold - 1 (0..100) after a change of what it
                                                turns, until the knob reaches it; 0 = not held (model/io_volume.h) */
+    uint8_t boot_anim_off;                  /* no start-up animation (ui/boot.h): the home screen at once */
     uint8_t stomp_view;                     /* the stomp tab: 0 the cards, 1 the cards under the chain's tiles, 2 the
                                                chain tab's grid over the pairs, A, B and C / D under BANK - / +
                                                (SETTINGS_STOMP_VIEWS) */
