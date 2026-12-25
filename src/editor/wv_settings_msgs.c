@@ -58,7 +58,7 @@ enum wv_setting {
     WS_EQ = 64,
     /* each jack's own volume: WS_IO_VOL + enum io_jack (after the EQ's 64..94) */
     WS_IO_VOL = 96,
-    /* apart from the settings above: 47 is the last free one before the system's */
+    /* apart from the settings above: no id is left between them and the system's */
     WS_STOMP_VIEW = 120,                    /* the stomp tab's view (settings.stomp_view) */
 };
 
